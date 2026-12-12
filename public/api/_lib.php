@@ -208,6 +208,8 @@ function smtp_send(array $cfg, string $to, string $subject, array $headers, stri
 /* Microsoft 365 via Microsoft Graph (app-registratie, Mail.Send)      */
 /* ------------------------------------------------------------------ */
 
+const GRAPH_INLINE_MAX = 3000000; // bytes; base64 + JSON blijft onder de 4 MB-limiet van Graph
+
 function graph_http(string $method, string $url, array $headers, ?string $body): array
 {
     $ch = curl_init($url);
@@ -292,6 +294,20 @@ function graph_send_once(array $cfg, string $to, string $subject, string $html, 
     ];
     if ($replyTo && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
         $message['replyTo'] = [['emailAddress' => ['address' => $replyTo]]];
+    }
+
+    // Bijlagen tot samen 3 MB gaan direct mee in sendMail (alleen Mail.Send nodig).
+    // Grotere bijlagen alleen als 'large_attachments' aan staat (vereist ook Mail.ReadWrite).
+    $total = array_sum(array_map(fn ($a) => (int) filesize($a['path']), $attachments));
+    if ($attachments && ($total <= GRAPH_INLINE_MAX || empty($cfg['graph']['large_attachments']))) {
+        if ($total > GRAPH_INLINE_MAX) return mail_fail('bijlagen_te_groot');
+        $message['attachments'] = array_map(fn ($a) => [
+            '@odata.type'  => '#microsoft.graph.fileAttachment',
+            'name'         => preg_replace('/[^\w.\- ]+/u', '_', $a['name']) ?: 'bijlage',
+            'contentType'  => $a['type'],
+            'contentBytes' => base64_encode((string) file_get_contents($a['path'])),
+        ], $attachments);
+        $attachments = [];
     }
 
     if (!$attachments) {
