@@ -38,7 +38,7 @@ foreach ($_POST as $key => $value) {
         $vals = array_slice(array_filter(array_map(fn ($v) => clean_line((string) $v), $value)), 0, 20);
         if ($vals) $data[$key] = implode(', ', $vals);
     } else {
-        $v = in_array($key, ['bericht', 'reden'], true) || strlen((string) $value) > 200 ? clean_text((string) $value) : clean_line((string) $value);
+        $v = in_array($key, ['bericht', 'reden', 'machtiging_data', 'medicatie', 'veiligheid', 'leefomgeving', 'ondersteuningsbehoeften', 'diagnoses', 'welzijn', 'seksuele_ontwikkeling', 'overige', 'hulpvraag_jeugdige', 'hulpvraag_opvoeders', 'hulpvraag_verwijzer', 'hulpvraag_anderen'], true) || strlen((string) $value) > 200 ? clean_text((string) $value) : clean_line((string) $value);
         if ($v !== '') $data[$key] = $v;
     }
     if (count($data) > 80) break;
@@ -89,7 +89,26 @@ foreach ($_FILES as $field => $f) {
 }
 
 // Mail naar Kena Zorg.
-$label = fn (string $k) => ucfirst(str_replace('_', ' ', $k));
+$LABELS = [
+    'naam_jeugdige' => 'Jeugdige – naam', 'geboortedatum_jeugdige' => 'Jeugdige – geboortedatum', 'leeftijd_jeugdige' => 'Jeugdige – leeftijd',
+    'geslacht_jeugdige' => 'Jeugdige – geslacht / aanspreekvorm', 'verblijfplaats' => 'Huidige verblijfplaats', 'woonplaatsbeginsel' => 'Woonplaatsbeginsel',
+    'woonperspectief_keuze' => 'Woonperspectief', 'fasering' => 'Fasering', 'fasering_nader' => 'Fasering – nader te bespreken',
+    'reden' => 'Reden van aanmelding', 'maatregelen' => 'Juridische maatregel(en)', 'maatregel_anders' => 'Maatregel – anders, namelijk',
+    'machtiging_data' => 'Start- en einddatum(s) machtiging(en)',
+    'naam' => $formId === 'aanmelding' ? 'Verwijzer – naam' : 'Naam', 'relatie' => 'Verwijzer – relatie tot jeugdige',
+    'telefoon' => $formId === 'aanmelding' ? 'Verwijzer – telefoon' : 'Telefoon', 'email' => $formId === 'aanmelding' ? 'Verwijzer – e-mail' : 'E-mail',
+    'ouder1_naam' => 'Biologische ouder 1 – naam', 'ouder1_contact' => 'Biologische ouder 1 – contactgegevens', 'ouder1_gezag' => 'Biologische ouder 1 – gezag',
+    'ouder2_naam' => 'Biologische ouder 2 – naam', 'ouder2_contact' => 'Biologische ouder 2 – contactgegevens', 'ouder2_gezag' => 'Biologische ouder 2 – gezag',
+    'gezagdrager_naam' => 'Wettelijk gezagdrager – naam', 'gezagdrager_contact' => 'Wettelijk gezagdrager – contactgegevens',
+    'hulp_organisatie' => 'Huidige/laatste hulpverlening – organisatie', 'hulp_contactpersoon' => 'Huidige/laatste hulpverlening – contactpersoon en verantwoordelijkheid',
+    'hulp_contact' => 'Huidige/laatste hulpverlening – contactgegevens', 'eerdere_hulp' => 'Eerdere hulpverlening (organisatie en rol)',
+    'huisartspraktijk' => 'Huisartsenpraktijk', 'huisarts' => 'Huisarts', 'medicatie' => 'Medicatie en voorschrijver',
+    'veiligheid' => 'Veiligheid', 'leefomgeving' => 'Leefomgeving (functioneren in groep)', 'ondersteuningsbehoeften' => 'Ondersteuningsbehoeften',
+    'diagnoses' => 'Diagnoses', 'welzijn' => 'Psychisch en fysiek welzijn', 'seksuele_ontwikkeling' => 'Seksuele ontwikkeling', 'overige' => 'Overige bijzonderheden',
+    'hulpvraag_jeugdige' => 'Hulpvraag – jeugdige', 'hulpvraag_opvoeders' => 'Hulpvraag – opvoeder(s)', 'hulpvraag_verwijzer' => 'Hulpvraag – verwijzer',
+    'hulpvraag_anderen' => 'Hulpvraag – andere betrokkenen',
+];
+$label = fn (string $k) => $LABELS[$k] ?? ucfirst(str_replace('_', ' ', $k));
 $rows = '';
 $plain = $form['label'] . "\n" . str_repeat('=', mb_strlen($form['label'])) . "\n\n";
 foreach ($data as $k => $v) {

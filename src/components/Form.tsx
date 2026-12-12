@@ -99,11 +99,16 @@ function FieldView({ f, error, formId }: { f: Field; error?: string; formId: str
         {label}
       </label>
       {f.kind === "textarea" ? (
-        <textarea {...common} rows={f.rows ?? 4} maxLength={5000} />
+        <>
+          {hint && <div className="-mt-1 mb-2">{hint}</div>}
+          <textarea {...common} rows={f.rows ?? 4} maxLength={5000} />
+        </>
       ) : (
-        <input {...common} type={f.kind} autoComplete={f.autoComplete} maxLength={200} />
+        <>
+          <input {...common} type={f.kind} autoComplete={f.autoComplete} maxLength={200} />
+          {hint}
+        </>
       )}
-      {hint}
       {err}
     </div>
   );
