@@ -69,6 +69,7 @@ export const SOLLICITATIE_FORM: FormDef = {
   ],
 };
 
+// Velden volgen het Word-document "Aanmeldformulier Kena Zorg" (versie december 2026).
 export const AANMELD_FORM: FormDef = {
   id: "aanmelding",
   label: "Officiële aanmelding",
@@ -111,14 +112,12 @@ export const AANMELD_FORM: FormDef = {
             "Nader te bespreken",
           ],
         },
+        { kind: "text", name: "fasering_nader", label: "Nader te bespreken (toelichting)" },
       ],
     },
     {
-      title: "Aanmeldinformatie",
-      fields: [
-        { kind: "textarea", name: "reden", label: "Reden van aanmelding", required: true, rows: 4 },
-        { kind: "textarea", name: "woonperspectief_na_plaatsing", label: "Woonperspectief na plaatsing", rows: 3 },
-      ],
+      title: "Reden van aanmelding",
+      fields: [{ kind: "textarea", name: "reden", label: "Reden van aanmelding", required: true, rows: 5 }],
     },
     {
       title: "Juridische maatregel(en) en kader(s)",
@@ -140,49 +139,45 @@ export const AANMELD_FORM: FormDef = {
             "Anders",
           ],
         },
-        { kind: "files", name: "bijlagen_maatregelen", label: "Upload hier de bijlagen", hint: "Maximaal 3 bestanden (pdf, Word of afbeelding), elk maximaal 8 MB.", max: 3 },
+        { kind: "text", name: "maatregel_anders", label: "Anders, namelijk" },
+        { kind: "textarea", name: "machtiging_data", label: "Startdatum(s) en einddatum(s) van de machtiging(en)", rows: 2 },
       ],
     },
     {
-      title: "Aanmelder of verwijzer",
+      title: "Gegevens betrokkenen: verwijzer",
       fields: [
         { kind: "text", name: "naam", label: "Naam", required: true, autoComplete: "name", half: true },
         { kind: "text", name: "relatie", label: "Relatie tot jeugdige", half: true },
         { kind: "tel", name: "telefoon", label: "Telefoonnummer", required: true, autoComplete: "tel", half: true },
-        { kind: "email", name: "email", label: "E-mailadres aanmelder", required: true, autoComplete: "email", half: true },
-        { kind: "text", name: "gemeente", label: "Verantwoordelijke gemeente" },
-        { kind: "radio", name: "verwijzende_instantie", label: "Bent u verwijzende instantie?", options: ["Nee", "Ja"] },
-        { kind: "text", name: "instantie_functie", label: "Zo ja: instantie en uw functie" },
+        { kind: "email", name: "email", label: "E-mailadres", required: true, autoComplete: "email", half: true },
       ],
     },
     {
-      title: "Wettelijk gezagdragers",
+      title: "Gegevens betrokkenen: ouders",
       fields: [
-        { kind: "text", name: "gezag1_naam", label: "Naam wettelijke gezagdrager 1", half: true },
-        { kind: "text", name: "gezag1_contact", label: "Contactgegevens", half: true },
-        { kind: "text", name: "gezag2_naam", label: "Naam wettelijke gezagdrager 2", half: true },
-        { kind: "text", name: "gezag2_contact", label: "Contactgegevens", half: true },
-        { kind: "text", name: "ouder1_naam", label: "Indien van toepassing: ouder zonder gezag 1", half: true },
+        { kind: "text", name: "ouder1_naam", label: "Biologische ouder 1: naam", half: true },
         { kind: "text", name: "ouder1_contact", label: "Contactgegevens", half: true },
-        { kind: "text", name: "ouder2_naam", label: "Indien van toepassing: ouder zonder gezag 2", half: true },
+        { kind: "radio", name: "ouder1_gezag", label: "Biologische ouder 1: gezag", options: ["Ja", "Nee"] },
+        { kind: "text", name: "ouder2_naam", label: "Biologische ouder 2: naam", half: true },
         { kind: "text", name: "ouder2_contact", label: "Contactgegevens", half: true },
+        { kind: "radio", name: "ouder2_gezag", label: "Biologische ouder 2: gezag", options: ["Ja", "Nee"] },
       ],
     },
     {
-      title: "Netwerk",
+      title: "Wettelijk gezagdrager (indien van toepassing)",
       fields: [
-        { kind: "text", name: "gezinssetting", label: "Gezinssetting" },
-        { kind: "text", name: "netwerk_bijzonderheden", label: "Bijzonderheden" },
-        { kind: "textarea", name: "betrokkenheid", label: "Wie is betrokken tijdens het verblijf en op welke manier?", rows: 3 },
+        { kind: "text", name: "gezagdrager_naam", label: "Naam", half: true },
+        { kind: "text", name: "gezagdrager_contact", label: "Contactgegevens", half: true },
       ],
     },
     {
       title: "Hulpverlening, zorg en dagbesteding",
+      intro: "Huidige of laatste hulpverlening",
       fields: [
-        { kind: "text", name: "hulp_organisatie", label: "Huidige of laatste hulpverlening: naam organisatie", half: true },
+        { kind: "text", name: "hulp_organisatie", label: "Naam organisatie", half: true },
         { kind: "text", name: "hulp_contactpersoon", label: "Contactpersoon en verantwoordelijkheid", half: true },
-        { kind: "text", name: "hulp_contact", label: "Contactgegevens organisatie", half: true },
-        { kind: "text", name: "eerdere_hulp", label: "Indien van toepassing: eerdere hulpverlening (organisatie en rol)", half: true },
+        { kind: "text", name: "hulp_contact", label: "Contactgegevens" },
+        { kind: "text", name: "eerdere_hulp", label: "Indien van toepassing: eerdere hulpverlening (naam organisatie en rol)" },
       ],
     },
     {
@@ -190,29 +185,19 @@ export const AANMELD_FORM: FormDef = {
       fields: [
         { kind: "text", name: "huisartspraktijk", label: "Naam huisartsenpraktijk", half: true },
         { kind: "text", name: "huisarts", label: "Naam huisarts", half: true },
-        { kind: "textarea", name: "medicatie", label: "Voorgeschreven medicatie en de voorschrijver", rows: 2 },
-      ],
-    },
-    {
-      title: "Gegevens (laatst bezochte) school of dagbesteding",
-      fields: [
-        { kind: "text", name: "school", label: "Naam school of dagbesteding", half: true },
-        { kind: "text", name: "school_uren", label: "Aantal uren per week", half: true },
-        { kind: "text", name: "school_contact", label: "Contactpersoon en gegevens" },
-        { kind: "text", name: "dagbesteding_zicht", label: "Geen school of dagbesteding: is er zicht op dagbesteding die de jeugdige kan volgen?" },
+        { kind: "textarea", name: "medicatie", label: "Medicatie", hint: "Beschrijf de voorgeschreven medicatie en de voorschrijver.", rows: 2 },
       ],
     },
     {
       title: "Omschrijving van de zorgen en krachten",
       fields: [
-        { kind: "textarea", name: "veiligheid", label: "Welke veiligheidsrisico's kunnen invloed hebben op het verblijf en de begeleiding?", rows: 2 },
-        { kind: "textarea", name: "groepssituaties", label: "Hoe functioneert de jeugdige binnen groepssituaties?", rows: 2 },
-        { kind: "textarea", name: "ondersteuningsbehoeften", label: "Ondersteuningsbehoeften", rows: 2 },
-        { kind: "textarea", name: "diagnoses", label: "Diagnoses", rows: 2 },
-        { kind: "textarea", name: "welzijn", label: "Psychisch en fysiek welzijn", rows: 2 },
-        { kind: "textarea", name: "seksuele_ontwikkeling", label: "Seksuele ontwikkeling", rows: 2 },
-        { kind: "textarea", name: "social_media", label: "Social media", rows: 2 },
-        { kind: "textarea", name: "overige", label: "Overige bijzonderheden", rows: 2 },
+        { kind: "textarea", name: "veiligheid", label: "Veiligheid", hint: "Welke veiligheidsrisico's kunnen invloed hebben op het verblijf en de begeleiding?", rows: 3 },
+        { kind: "textarea", name: "leefomgeving", label: "Leefomgeving", hint: "Hoe functioneert de jeugdige binnen groepssituaties?", rows: 3 },
+        { kind: "textarea", name: "ondersteuningsbehoeften", label: "Ondersteuningsbehoeften", rows: 3 },
+        { kind: "textarea", name: "diagnoses", label: "Diagnoses", rows: 3 },
+        { kind: "textarea", name: "welzijn", label: "Psychisch en fysiek welzijn", rows: 3 },
+        { kind: "textarea", name: "seksuele_ontwikkeling", label: "Seksuele ontwikkeling", rows: 3 },
+        { kind: "textarea", name: "overige", label: "Overige bijzonderheden", rows: 3 },
       ],
     },
     {
@@ -232,10 +217,17 @@ export const AANMELD_FORM: FormDef = {
         "Verslagen van eerdere hulpverlening",
         "Psychologische onderzoeken/diagnoses",
         "Indicatie: Bepaling Jeugdhulp",
-        "Schoolgegevens en dagbesteding",
         "Overige relevante documenten",
       ],
-      fields: [{ kind: "files", name: "bijlagen_dossier", label: "Bijlagen dossier", hint: "Maximaal 3 bestanden, elk maximaal 8 MB.", max: 3 }],
+      fields: [
+        {
+          kind: "files",
+          name: "bijlagen_dossier",
+          label: "Bijlagen dossier",
+          hint: "Maximaal 6 bestanden (pdf, Word of afbeelding), elk maximaal 8 MB en samen maximaal 20 MB.",
+          max: 6,
+        },
+      ],
     },
   ],
 };
