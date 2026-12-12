@@ -226,10 +226,17 @@ function graph_http(string $method, string $url, array $headers, ?string $body):
 }
 
 /** Haalt een access token op (client credentials) en bewaart het tot kort voor het verloopt. */
-function graph_token(array $cfg): ?string
+function graph_token_cache(array $cfg): string
 {
     $g = $cfg['graph'];
-    $cache = sys_get_temp_dir() . '/kena_graph_' . hash('sha256', $g['tenant_id'] . $g['client_id']);
+    return sys_get_temp_dir() . '/kena_graph_' . hash('sha256', $g['tenant_id'] . $g['client_id']);
+}
+
+function graph_token(array $cfg, bool $fresh = false): ?string
+{
+    $g = $cfg['graph'];
+    $cache = graph_token_cache($cfg);
+    if ($fresh) @unlink($cache);
     if (is_file($cache)) {
         $c = json_decode((string) file_get_contents($cache), true);
         if (is_array($c) && ($c['exp'] ?? 0) > time() + 60) return $c['token'];
@@ -261,7 +268,18 @@ function graph_send(array $cfg, string $to, string $subject, string $html, ?stri
 {
     if (!function_exists('curl_init')) return mail_fail('php_curl_ontbreekt');
     if (empty($cfg['graph']['tenant_id']) || empty($cfg['graph']['client_secret'])) return mail_fail('graph_config_onvolledig');
-    $token = graph_token($cfg);
+    if (graph_send_once($cfg, $to, $subject, $html, $replyTo, $attachments, false)) return true;
+    // Geweigerd (401/403)? Mogelijk een bewaard token van vóór het verlenen van rechten: één keer opnieuw met een vers token.
+    if (preg_match('/^graph_\w+_(401|403):/', $GLOBALS['kena_mail_error'] ?? '')) {
+        unset($GLOBALS['kena_mail_error']);
+        return graph_send_once($cfg, $to, $subject, $html, $replyTo, $attachments, true);
+    }
+    return false;
+}
+
+function graph_send_once(array $cfg, string $to, string $subject, string $html, ?string $replyTo, array $attachments, bool $fresh): bool
+{
+    $token = graph_token($cfg, $fresh);
     if (!$token) return false;
     $api = rtrim($cfg['graph_api'], '/') . '/users/' . rawurlencode($cfg['from_email']);
     $auth = ['Authorization: Bearer ' . $token, 'Content-Type: application/json'];
