@@ -136,8 +136,9 @@ $subject = '[Website] ' . $form['label'] . ' – ' . $who;
 $sent = send_mail($cfg, $to, $subject, $html, $plain, $data['email'] ?? null, $attachments);
 
 if (!$sent) {
-    error_log("kenazorg: mail voor formulier $formId kon niet worden verstuurd");
-    json_response(500, ['ok' => false, 'error' => 'Je bericht kon niet worden verstuurd.']);
+    $reason = ($GLOBALS['kena_mail_error'] ?? 'onbekend') . (isset($GLOBALS['kena_curl_error']) ? ':curl' . $GLOBALS['kena_curl_error'] : '');
+    error_log("kenazorg: mail voor formulier $formId mislukt ($reason)");
+    json_response(500, ['ok' => false, 'error' => 'Je bericht kon niet worden verstuurd.', 'code' => 'config_' . $cfg['_config'] . '|' . $reason]);
 }
 
 // Bevestiging naar de aanvrager (zonder de inhoud van het bericht).
