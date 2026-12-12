@@ -20,9 +20,26 @@ function load_config(): array
     $file = dirname(__DIR__, 2) . '/private/kenazorg-config.php';
     if (is_file($file)) {
         $cfg = require $file;
-        if (is_array($cfg)) return array_replace($defaults, $cfg);
+        if (is_array($cfg)) return array_replace($defaults, $cfg, ['_config' => 'gevonden']);
+        return array_replace($defaults, ['_config' => 'ongeldig']);
     }
-    return $defaults;
+    return array_replace($defaults, ['_config' => 'niet_gevonden']);
+}
+
+/** Korte, niet-gevoelige reden waarom versturen mislukte (voor diagnose). */
+function mail_fail(string $reason): bool
+{
+    $GLOBALS['kena_mail_error'] = $reason;
+    error_log('kenazorg mail: ' . $reason);
+    return false;
+}
+
+/** Haalt alleen de Microsoft-foutcode uit een antwoord (geen tokens of inhoud). */
+function graph_error_code(string $res): string
+{
+    $d = json_decode($res, true);
+    $c = $d['error']['code'] ?? $d['error'] ?? 'onbekend';
+    return preg_replace('/[^A-Za-z0-9_.\-]/', '', is_string($c) ? $c : 'onbekend') ?: 'onbekend';
 }
 
 function json_response(int $status, array $data): never
@@ -133,7 +150,8 @@ function send_mail(array $cfg, string $to, string $subject, string $html, string
     if (!empty($cfg['smtp']['host'])) {
         return smtp_send($cfg, $to, encode_header($subject), $headers, $body);
     }
-    return mail($to, encode_header($subject), $body, implode("\r\n", $headers), '-f' . $cfg['from_email']);
+    $ok = mail($to, encode_header($subject), $body, implode("\r\n", $headers), '-f' . $cfg['from_email']);
+    return $ok ?: mail_fail('php_mail_mislukt');
 }
 
 /** Minimale SMTP-client (STARTTLS of SSL, AUTH LOGIN). */
@@ -144,8 +162,7 @@ function smtp_send(array $cfg, string $to, string $subject, array $headers, stri
     $host = ($secure === 'ssl' ? 'ssl://' : 'tcp://') . $s['host'] . ':' . (int) ($s['port'] ?? 587);
     $fp = @stream_socket_client($host, $errno, $errstr, 15);
     if (!$fp) {
-        error_log("SMTP verbinding mislukt: $errstr");
-        return false;
+        return mail_fail('smtp_verbinding');
     }
     stream_set_timeout($fp, 15);
     $read = function () use ($fp): string {
@@ -203,7 +220,7 @@ function graph_http(string $method, string $url, array $headers, ?string $body):
     if ($body !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
     $res = curl_exec($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    if ($res === false) error_log('Graph: ' . curl_error($ch));
+    if ($res === false) $GLOBALS['kena_curl_error'] = curl_errno($ch);
     curl_close($ch);
     return [$code, is_string($res) ? $res : ''];
 }
@@ -227,7 +244,7 @@ function graph_token(array $cfg): ?string
         ]));
     $d = json_decode($res, true);
     if ($code !== 200 || empty($d['access_token'])) {
-        error_log("Graph token mislukt ($code): " . substr($res, 0, 300));
+        mail_fail("graph_token_$code:" . graph_error_code($res));
         return null;
     }
     file_put_contents($cache, json_encode(['token' => $d['access_token'], 'exp' => time() + (int) ($d['expires_in'] ?? 3000)]), LOCK_EX);
@@ -242,6 +259,8 @@ function graph_token(array $cfg): ?string
  */
 function graph_send(array $cfg, string $to, string $subject, string $html, ?string $replyTo, array $attachments): bool
 {
+    if (!function_exists('curl_init')) return mail_fail('php_curl_ontbreekt');
+    if (empty($cfg['graph']['tenant_id']) || empty($cfg['graph']['client_secret'])) return mail_fail('graph_config_onvolledig');
     $token = graph_token($cfg);
     if (!$token) return false;
     $api = rtrim($cfg['graph_api'], '/') . '/users/' . rawurlencode($cfg['from_email']);
@@ -259,15 +278,14 @@ function graph_send(array $cfg, string $to, string $subject, string $html, ?stri
 
     if (!$attachments) {
         [$code, $res] = graph_http('POST', "$api/sendMail", $auth, json_encode(['message' => $message, 'saveToSentItems' => true]));
-        if ($code !== 202) error_log("Graph sendMail mislukt ($code): " . substr($res, 0, 300));
-        return $code === 202;
+        if ($code !== 202) return mail_fail("graph_sendmail_$code:" . graph_error_code($res));
+        return true;
     }
 
     [$code, $res] = graph_http('POST', "$api/messages", $auth, json_encode($message));
     $draft = json_decode($res, true);
     if ($code !== 201 || empty($draft['id'])) {
-        error_log("Graph concept mislukt ($code): " . substr($res, 0, 300));
-        return false;
+        return mail_fail("graph_concept_$code:" . graph_error_code($res));
     }
     $msgUrl = "$api/messages/" . rawurlencode($draft['id']);
 
@@ -283,8 +301,7 @@ function graph_send(array $cfg, string $to, string $subject, string $html, ?stri
                 'contentBytes' => base64_encode($bytes),
             ]));
             if ($code !== 201) {
-                error_log("Graph bijlage mislukt ($code): " . substr($res, 0, 300));
-                return false;
+                return mail_fail("graph_bijlage_$code:" . graph_error_code($res));
             }
             continue;
         }
@@ -294,8 +311,7 @@ function graph_send(array $cfg, string $to, string $subject, string $html, ?stri
         ]));
         $session = json_decode($res, true);
         if ($code !== 201 || empty($session['uploadUrl'])) {
-            error_log("Graph upload-sessie mislukt ($code): " . substr($res, 0, 300));
-            return false;
+            return mail_fail("graph_uploadsessie_$code:" . graph_error_code($res));
         }
         $chunk = 320 * 1024 * 12;
         for ($offset = 0; $offset < $size; $offset += $chunk) {
@@ -307,13 +323,12 @@ function graph_send(array $cfg, string $to, string $subject, string $html, ?stri
                 "Content-Range: bytes $offset-$end/$size",
             ], $part);
             if (!in_array($code, [200, 201], true)) {
-                error_log("Graph upload mislukt ($code): " . substr($res, 0, 300));
-                return false;
+                return mail_fail("graph_upload_$code:" . graph_error_code($res));
             }
         }
     }
 
     [$code, $res] = graph_http('POST', "$msgUrl/send", ['Authorization: Bearer ' . $token, 'Content-Length: 0'], '');
-    if ($code !== 202) error_log("Graph versturen mislukt ($code): " . substr($res, 0, 300));
-    return $code === 202;
+    if ($code !== 202) return mail_fail("graph_send_$code:" . graph_error_code($res));
+    return true;
 }
