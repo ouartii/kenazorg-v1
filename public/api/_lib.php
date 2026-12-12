@@ -13,6 +13,9 @@ function load_config(): array
         'from_name'      => 'Kena Zorg website',
         'allowed_hosts'  => ['kenazorg.nl', 'www.kenazorg.nl', 'new.kenazorg.nl'], // new. = testomgeving
         'smtp'           => null,                         // ['host'=>'', 'port'=>587, 'secure'=>'tls'|'ssl', 'user'=>'', 'pass'=>'']
+        'graph'          => null,                         // Microsoft 365: ['tenant_id'=>'', 'client_id'=>'', 'client_secret'=>''] – heeft voorrang op smtp
+        'graph_login'    => 'https://login.microsoftonline.com',
+        'graph_api'      => 'https://graph.microsoft.com/v1.0',
     ];
     $file = dirname(__DIR__, 2) . '/private/kenazorg-config.php';
     if (is_file($file)) {
@@ -124,6 +127,9 @@ function send_mail(array $cfg, string $to, string $subject, string $html, string
         $body = $alt;
     }
 
+    if (!empty($cfg['graph']['client_id'])) {
+        return graph_send($cfg, $to, $subject, $html, $replyTo, $attachments);
+    }
     if (!empty($cfg['smtp']['host'])) {
         return smtp_send($cfg, $to, encode_header($subject), $headers, $body);
     }
@@ -178,4 +184,136 @@ function smtp_send(array $cfg, string $to, string $subject, array $headers, stri
     @fwrite($fp, "QUIT\r\n");
     fclose($fp);
     return $ok;
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Microsoft 365 via Microsoft Graph (app-registratie, Mail.Send)      */
+/* ------------------------------------------------------------------ */
+
+function graph_http(string $method, string $url, array $headers, ?string $body): array
+{
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_CUSTOMREQUEST  => $method,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER     => $headers,
+        CURLOPT_TIMEOUT        => 30,
+    ]);
+    if ($body !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
+    $res = curl_exec($ch);
+    $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    if ($res === false) error_log('Graph: ' . curl_error($ch));
+    curl_close($ch);
+    return [$code, is_string($res) ? $res : ''];
+}
+
+/** Haalt een access token op (client credentials) en bewaart het tot kort voor het verloopt. */
+function graph_token(array $cfg): ?string
+{
+    $g = $cfg['graph'];
+    $cache = sys_get_temp_dir() . '/kena_graph_' . hash('sha256', $g['tenant_id'] . $g['client_id']);
+    if (is_file($cache)) {
+        $c = json_decode((string) file_get_contents($cache), true);
+        if (is_array($c) && ($c['exp'] ?? 0) > time() + 60) return $c['token'];
+    }
+    [$code, $res] = graph_http('POST', rtrim($cfg['graph_login'], '/') . '/' . rawurlencode($g['tenant_id']) . '/oauth2/v2.0/token',
+        ['Content-Type: application/x-www-form-urlencoded'],
+        http_build_query([
+            'client_id'     => $g['client_id'],
+            'client_secret' => $g['client_secret'],
+            'scope'         => 'https://graph.microsoft.com/.default',
+            'grant_type'    => 'client_credentials',
+        ]));
+    $d = json_decode($res, true);
+    if ($code !== 200 || empty($d['access_token'])) {
+        error_log("Graph token mislukt ($code): " . substr($res, 0, 300));
+        return null;
+    }
+    file_put_contents($cache, json_encode(['token' => $d['access_token'], 'exp' => time() + (int) ($d['expires_in'] ?? 3000)]), LOCK_EX);
+    @chmod($cache, 0600);
+    return $d['access_token'];
+}
+
+/**
+ * Verstuurt via POST /users/{afzender}/... zodat de mail echt uit de Microsoft 365-mailbox komt
+ * (SPF/DKIM kloppen, kopie in Verzonden items). Met bijlagen: concept maken, bijlagen toevoegen
+ * (grote bestanden via een upload-sessie) en daarna versturen.
+ */
+function graph_send(array $cfg, string $to, string $subject, string $html, ?string $replyTo, array $attachments): bool
+{
+    $token = graph_token($cfg);
+    if (!$token) return false;
+    $api = rtrim($cfg['graph_api'], '/') . '/users/' . rawurlencode($cfg['from_email']);
+    $auth = ['Authorization: Bearer ' . $token, 'Content-Type: application/json'];
+
+    $message = [
+        'subject'      => $subject,
+        'body'         => ['contentType' => 'HTML', 'content' => $html],
+        'toRecipients' => [['emailAddress' => ['address' => $to]]],
+        'from'         => ['emailAddress' => ['address' => $cfg['from_email'], 'name' => $cfg['from_name']]],
+    ];
+    if ($replyTo && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
+        $message['replyTo'] = [['emailAddress' => ['address' => $replyTo]]];
+    }
+
+    if (!$attachments) {
+        [$code, $res] = graph_http('POST', "$api/sendMail", $auth, json_encode(['message' => $message, 'saveToSentItems' => true]));
+        if ($code !== 202) error_log("Graph sendMail mislukt ($code): " . substr($res, 0, 300));
+        return $code === 202;
+    }
+
+    [$code, $res] = graph_http('POST', "$api/messages", $auth, json_encode($message));
+    $draft = json_decode($res, true);
+    if ($code !== 201 || empty($draft['id'])) {
+        error_log("Graph concept mislukt ($code): " . substr($res, 0, 300));
+        return false;
+    }
+    $msgUrl = "$api/messages/" . rawurlencode($draft['id']);
+
+    foreach ($attachments as $a) {
+        $name = preg_replace('/[^\w.\- ]+/u', '_', $a['name']) ?: 'bijlage';
+        $bytes = (string) file_get_contents($a['path']);
+        $size = strlen($bytes);
+        if ($size < 3 * 1024 * 1024) {
+            [$code, $res] = graph_http('POST', "$msgUrl/attachments", $auth, json_encode([
+                '@odata.type'  => '#microsoft.graph.fileAttachment',
+                'name'         => $name,
+                'contentType'  => $a['type'],
+                'contentBytes' => base64_encode($bytes),
+            ]));
+            if ($code !== 201) {
+                error_log("Graph bijlage mislukt ($code): " . substr($res, 0, 300));
+                return false;
+            }
+            continue;
+        }
+        // Groter dan 3 MB: upload-sessie in delen van max. 4 MB (veelvoud van 320 KB).
+        [$code, $res] = graph_http('POST', "$msgUrl/attachments/createUploadSession", $auth, json_encode([
+            'AttachmentItem' => ['attachmentType' => 'file', 'name' => $name, 'size' => $size, 'contentType' => $a['type']],
+        ]));
+        $session = json_decode($res, true);
+        if ($code !== 201 || empty($session['uploadUrl'])) {
+            error_log("Graph upload-sessie mislukt ($code): " . substr($res, 0, 300));
+            return false;
+        }
+        $chunk = 320 * 1024 * 12;
+        for ($offset = 0; $offset < $size; $offset += $chunk) {
+            $part = substr($bytes, $offset, $chunk);
+            $end = $offset + strlen($part) - 1;
+            [$code, $res] = graph_http('PUT', $session['uploadUrl'], [
+                'Content-Type: application/octet-stream',
+                'Content-Length: ' . strlen($part),
+                "Content-Range: bytes $offset-$end/$size",
+            ], $part);
+            if (!in_array($code, [200, 201], true)) {
+                error_log("Graph upload mislukt ($code): " . substr($res, 0, 300));
+                return false;
+            }
+        }
+    }
+
+    [$code, $res] = graph_http('POST', "$msgUrl/send", ['Authorization: Bearer ' . $token, 'Content-Length: 0'], '');
+    if ($code !== 202) error_log("Graph versturen mislukt ($code): " . substr($res, 0, 300));
+    return $code === 202;
 }
