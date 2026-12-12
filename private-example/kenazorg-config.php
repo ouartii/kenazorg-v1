@@ -17,6 +17,9 @@ return [
         'tenant_id'     => '',   // Directory (tenant) ID
         'client_id'     => '',   // Application (client) ID
         'client_secret' => '',   // Waarde van het client secret (niet de Secret ID)
+        // Bijlagen groter dan 3 MB (tot 20 MB) toestaan. Vereist ook Mail.ReadWrite,
+        // bij voorkeur beperkt tot info@ via Exchange RBAC for Applications.
+        // 'large_attachments' => true,   // pas aanzetten als Mail.ReadWrite beperkt is tot info@ (en grens in Form.tsx naar 20 MB)
     ],
 
     // Alternatief zonder Graph (wordt eind december 2026 standaard uitgezet door Microsoft):

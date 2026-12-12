@@ -80,7 +80,11 @@ foreach ($_FILES as $field => $f) {
         }
         if ($size > 8 * 1024 * 1024) json_response(422, ['ok' => false, 'error' => 'Een bijlage is groter dan 8 MB.']);
         $total += $size;
-        if ($total > 20 * 1024 * 1024 || count($attachments) >= 7) {
+        $maxTotal = (!empty($cfg['graph']['client_id']) && empty($cfg['graph']['large_attachments'])) ? GRAPH_INLINE_MAX : 20 * 1024 * 1024;
+        if ($total > $maxTotal) {
+            json_response(422, ['ok' => false, 'error' => 'De bijlagen zijn samen groter dan ' . round($maxTotal / 1000000) . ' MB. Verstuur het formulier met minder bijlagen en mail de rest naar ' . $cfg['recipient'] . '.', 'fields' => ['bijlagen_dossier' => 'Samen maximaal ' . round($maxTotal / 1000000) . ' MB.']]);
+        }
+        if (count($attachments) >= 7) {
             json_response(422, ['ok' => false, 'error' => 'Te veel of te grote bijlagen. Stuur ze apart naar ' . $cfg['recipient'] . '.']);
         }
         if (!is_uploaded_file($tmp)) continue;
