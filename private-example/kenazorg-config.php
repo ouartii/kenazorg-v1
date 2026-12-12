@@ -1,20 +1,24 @@
 <?php
-// Kopieer dit bestand naar /private/kenazorg-config.php op de server (naast httpdocs, NIET in httpdocs).
-// Vul het SMTP-wachtwoord zelf in via Plesk; zet het nooit in de repo.
+// Kopieer dit bestand naar /private/kenazorg-config.php op de server (naast httpdocs en new.kenazorg.nl, NIET erin).
+// Vul de geheimen zelf in via Plesk; zet ze nooit in de repo.
 return [
-    'recipient'  => 'info@kenazorg.nl',
-    'recipients' => [
+    'recipient'     => 'info@kenazorg.nl',    // hier komen alle formulieren binnen
+    'recipients'    => [
         // 'aanmelding'   => 'aanmelding@kenazorg.nl',
         // 'sollicitatie' => 'administratie@kenazorg.nl',
     ],
-    'from_email' => 'noreply@kenazorg.nl',
-    'from_name'  => 'Kena Zorg website',
+    'from_email'    => 'info@kenazorg.nl',    // afzender: de Microsoft 365-mailbox
+    'from_name'     => 'Kena Zorg',
     'allowed_hosts' => ['kenazorg.nl', 'www.kenazorg.nl', 'new.kenazorg.nl'],
-    'smtp' => [
-        'host'   => '',      // bv. de mailserver van de hosting of smtp.office365.com
-        'port'   => 587,
-        'secure' => 'tls',   // 'tls' (STARTTLS, poort 587) of 'ssl' (poort 465)
-        'user'   => 'noreply@kenazorg.nl',
-        'pass'   => '',      // invullen op de server
+
+    // Microsoft 365 via Microsoft Graph (aanbevolen). App-registratie in Entra met
+    // Microsoft Graph > Toepassingsmachtiging > Mail.Send (+ beheerderstoestemming).
+    'graph' => [
+        'tenant_id'     => '',   // Directory (tenant) ID
+        'client_id'     => '',   // Application (client) ID
+        'client_secret' => '',   // Waarde van het client secret (niet de Secret ID)
     ],
+
+    // Alternatief zonder Graph (wordt eind december 2026 standaard uitgezet door Microsoft):
+    // 'smtp' => ['host' => 'smtp.office365.com', 'port' => 587, 'secure' => 'tls', 'user' => 'info@kenazorg.nl', 'pass' => ''],
 ];

@@ -29,7 +29,8 @@ npm run build      # dist/ met alle pagina's, sitemap.xml, robots.txt, 404.html
 
 - Teksten: `src/content/` (`site.ts`, `privacy.ts`, `forms.ts`)
 - Formulieren: `public/api/contact.php` (contact, vooroverleg, officiële aanmelding met bijlagen, sollicitatie met cv), gebrande bevestigingsmail in `_mail-confirm.php`. Vereist PHP 8.1+.
-- Configuratie: kopieer `private-example/kenazorg-config.php` naar `private/kenazorg-config.php` naast `httpdocs` op de server en vul daar het SMTP-wachtwoord in.
+- Configuratie: kopieer `private-example/kenazorg-config.php` naar `private/kenazorg-config.php` naast `httpdocs` op de server.
+- Mail via Microsoft 365 (Microsoft Graph): app-registratie in Entra met toepassingsmachtiging **Mail.Send** + beheerderstoestemming; vul Tenant ID, Client ID en client secret in de config. Formulieren komen binnen op info@kenazorg.nl en gaan uit vanaf info@kenazorg.nl (kopie in Verzonden items). Zet in Plesk de mailservice voor kenazorg.nl uit. PHP-instellingen: `upload_max_filesize` ≥ 8M en `post_max_size` ≥ 25M.
 - Deploy: `.github/workflows/deploy.yml` bouwt bij push naar `main` en publiceert `dist/` naar branch `deploy` → Plesk Git → `httpdocs`.
 - Analytics: vul `tracking.config.json` (GA4-ID en Search Console-tag). Pas dan verschijnen gtag (Consent Mode v2, standaard geweigerd) en de cookiebanner.
 
