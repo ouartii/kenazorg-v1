@@ -6,8 +6,8 @@ import { SITE } from "../content/site";
 import { sendForm } from "../lib/sendForm";
 import { track } from "../lib/analytics";
 
-const MAX_FILE = 3_000_000;
-const MAX_TOTAL = 3_000_000; // gelijk aan GRAPH_INLINE_MAX in public/api/_lib.php
+const MAX_FILE = 8 * 1024 * 1024;
+const MAX_TOTAL = 20 * 1024 * 1024; // server: 'large_attachments' => true in de graph-config
 const ACCEPT = ".pdf,.doc,.docx,.jpg,.jpeg,.png";
 
 type Errors = Record<string, string>;
@@ -133,7 +133,7 @@ export function DynamicForm({ def, consent = false, compact = false }: { def: Fo
           if (files.length > f.max) e[f.name] = `Kies maximaal ${f.max} bestand${f.max > 1 ? "en" : ""}.`;
           for (const file of files) {
             total += file.size;
-            if (file.size > MAX_FILE) e[f.name] = `“${file.name}” is groter dan 3 MB. Mail dit bestand apart naar ${SITE.email}.`;
+            if (file.size > MAX_FILE) e[f.name] = `“${file.name}” is groter dan 8 MB. Mail dit bestand apart naar ${SITE.email}.`;
           }
           continue;
         }
@@ -143,7 +143,7 @@ export function DynamicForm({ def, consent = false, compact = false }: { def: Fo
         else if (f.kind === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) e[f.name] = "Vul een geldig e-mailadres in.";
         else if (f.kind === "tel" && v && !/^[+0-9 ()-]{8,20}$/.test(v)) e[f.name] = "Vul een geldig telefoonnummer in.";
       }
-    if (total > MAX_TOTAL) e._files = `De bijlagen zijn samen groter dan 3 MB. Verstuur het formulier met minder bijlagen en mail de rest naar ${SITE.email}.`;
+    if (total > MAX_TOTAL) e._files = `De bijlagen zijn samen groter dan 20 MB. Verstuur het formulier met minder bijlagen en mail de rest naar ${SITE.email}.`;
     if (consent && !fd.get("akkoord")) e.akkoord = "Geef aan dat je akkoord gaat met de privacyverklaring.";
     return e;
   };
