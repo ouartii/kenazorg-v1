@@ -1,5 +1,9 @@
 # kenazorg.nl – Apache / Plesk
 Options -Indexes
+
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
 DirectoryIndex index.html
 ErrorDocument 404 /404.html
 
@@ -15,6 +19,9 @@ RewriteRule ^(.*)$ https://kenazorg.nl/$1 [R=301,L]
 
 # 2. Interne bestanden blokkeren
 RewriteRule ^api/_ - [F,L]
+# Verborgen bestanden (.htaccess, .git e.d.) afschermen; .well-known blijft bereikbaar (SSL-certificaten)
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule (^|/)\. - [F,L]
 RewriteRule ^private(/|$) - [F,L]
 
 # 3. Oude WordPress-URL's (de paginapaden zelf blijven gelijk)
