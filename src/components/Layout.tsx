@@ -338,28 +338,36 @@ export function CookieBanner() {
   );
 }
 
-/** Zachte fade-in van elementen met .reveal zodra ze in beeld komen. */
+/**
+ * Zachte fade-in van elementen met .reveal zodra ze in beeld komen.
+ * Let ook op elementen die later verschijnen (lazy geladen pagina's), anders blijven ze onzichtbaar.
+ */
 function useReveal() {
-  const { pathname } = useLocation();
   useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>(".reveal:not(.is-in)"));
+    const show = (el: Element) => el.classList.add("is-in");
     if (!("IntersectionObserver" in window)) {
-      els.forEach((e) => e.classList.add("is-in"));
+      document.querySelectorAll(".reveal").forEach(show);
       return;
     }
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((en) => {
           if (en.isIntersecting) {
-            en.target.classList.add("is-in");
+            show(en.target);
             io.unobserve(en.target);
           }
         }),
-      { rootMargin: "0px 0px -8% 0px" },
+      { rootMargin: "0px 0px -5% 0px" },
     );
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-  }, [pathname]);
+    const scan = () => document.querySelectorAll(".reveal:not(.is-in)").forEach((el) => io.observe(el));
+    scan();
+    const mo = new MutationObserver(scan);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+    };
+  }, []);
 }
 
 export function Layout({ children }: { children: ReactNode }) {
