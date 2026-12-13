@@ -8,6 +8,9 @@ const pick = <T extends Record<string, unknown>>(p: Promise<T>, k: keyof T) =>
 export const LOADERS: Record<string, Loader> = {
   Aanbod: () => import("./Aanbod"),
   OverOns: () => import("./OverOns"),
+  BegeleidWonen: () => pick(import("./Diensten"), "BegeleidWonen"),
+  CrisisOpvang: () => pick(import("./Diensten"), "CrisisOpvang"),
+  AmbulanteBegeleiding: () => pick(import("./Diensten"), "AmbulanteBegeleiding"),
   Hulpvragers: () => import("./Hulpvragers"),
   Contact: () => pick(import("./FormPages"), "Contact"),
   Aanmelden: () => pick(import("./FormPages"), "Aanmelden"),

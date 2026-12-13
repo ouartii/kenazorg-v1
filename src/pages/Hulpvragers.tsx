@@ -66,6 +66,23 @@ export default function Hulpvragers() {
                   <p key={t.slice(0, 20)}>{t}</p>
                 ))}
               </div>
+              {g.id === "ouders" && (
+                <p className="mt-6 max-w-prose text-[17px] text-bark">
+                  Lees meer over{" "}
+                  <Link to="/ambulante-begeleiding/" className="link">
+                    ambulante begeleiding thuis
+                  </Link>
+                  , onze{" "}
+                  <Link to="/crisis-opvang/" className="link">
+                    crisisopvang
+                  </Link>{" "}
+                  en{" "}
+                  <Link to="/begeleid-wonen/" className="link">
+                    begeleid wonen
+                  </Link>
+                  .
+                </p>
+              )}
               {g.id === "professionals" && (
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Link to="/aanmelden-vooroverleg/" className="btn-primary">

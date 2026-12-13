@@ -5,6 +5,9 @@ export type RouteDef = { path: string; page: string; noindex?: boolean; priority
 export const ROUTES: RouteDef[] = [
   { path: "/", page: "Home", priority: 1.0 },
   { path: "/aanbod/", page: "Aanbod", priority: 0.9 },
+  { path: "/begeleid-wonen/", page: "BegeleidWonen", priority: 0.9 },
+  { path: "/crisis-opvang/", page: "CrisisOpvang", priority: 0.9 },
+  { path: "/ambulante-begeleiding/", page: "AmbulanteBegeleiding", priority: 0.9 },
   { path: "/overons/", page: "OverOns", priority: 0.8 },
   { path: "/voor-ouders/", page: "Hulpvragers", priority: 0.8 },
   { path: "/contact/", page: "Contact", priority: 0.8 },
