@@ -15,8 +15,8 @@ export function TeamQuotes({ cta = true }: { cta?: boolean }) {
         </h2>
         <ul className="mt-12 grid gap-5 md:grid-cols-2">
           {TEAM_QUOTES.map((q, i) => (
-            <li key={q.who} className={`reveal rounded-[2rem] bg-cream p-8 sm:p-10 ${i % 2 ? "md:translate-y-10" : ""}`}>
-              <figure>
+            <li key={q.who} className={i % 2 ? "md:translate-y-10" : ""}>
+              <figure className="reveal h-full rounded-[2rem] bg-cream p-8 sm:p-10" style={{ transitionDelay: `${(i % 2) * 120}ms` }}>
                 <Quote size={28} className="text-clay" aria-hidden="true" />
                 <blockquote className="mt-4 text-[18px] leading-relaxed text-bark">{q.text}</blockquote>
                 <figcaption className="mt-6 flex items-center gap-3">
