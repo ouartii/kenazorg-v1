@@ -89,7 +89,7 @@ export default function Home() {
           <ul className="mt-14 grid gap-8 md:grid-cols-3">
             {HOME.services.map((s, i) => (
               <li key={s.id} className="reveal group" style={{ transitionDelay: `${i * 90}ms` }}>
-                <Link to={`/aanbod/#${s.id}`} className="block">
+                <Link to={s.to} className="block">
                   <div className="overflow-hidden rounded-[2rem] rounded-tr-[6rem] bg-blush">
                     <Img
                       name={s.img}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Mail, Menu, Phone, X, ClipboardList, MapPin, ArrowUpRight } from "lucide-react";
-import { CERTIFICATIONS, FOOTER_LINKS, NAV, SITE } from "../content/site";
+import { Mail, Menu, Phone, X, ClipboardList, MapPin, ArrowUpRight, ChevronDown } from "lucide-react";
+import { AANBOD_LINKS, CERTIFICATIONS, FOOTER_LINKS, NAV, SITE, type NavItem } from "../content/site";
 import { asset } from "../lib/asset";
 import { gaEnabled, getConsent, setConsent, track, trackPageView } from "../lib/analytics";
 
@@ -15,6 +15,90 @@ function Logo({ className = "" }: { className?: string }) {
       className={className}
       decoding="async"
     />
+  );
+}
+
+/** Menupunt met submenu: opent bij hover, focus en klik; sluit met Escape of als de focus het menu verlaat. */
+function NavDropdown({ item }: { item: NavItem }) {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const wrap = useRef<HTMLLIElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const active = pathname.startsWith(item.to) || !!item.children?.some((c) => pathname.startsWith(c.to));
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+  return (
+    <li
+      ref={wrap}
+      className="relative"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          setOpen(false);
+          btn.current?.focus();
+        }
+      }}
+      onBlur={(e) => {
+        if (!wrap.current?.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
+    >
+      <div className="flex items-center">
+        <NavLink
+          to={item.to}
+          className={`rounded-l-full py-2.5 pl-4 pr-1 text-[16px] font-medium transition-colors hover:text-clay-700 ${
+            active ? "text-clay-700" : "text-espresso"
+          }`}
+        >
+          {item.label}
+        </NavLink>
+        <button
+          ref={btn}
+          type="button"
+          aria-expanded={open}
+          aria-controls="submenu-aanbod"
+          aria-label={`Submenu ${item.label} ${open ? "sluiten" : "openen"}`}
+          onClick={() => setOpen((o) => !o)}
+          className="grid h-11 w-8 place-items-center rounded-r-full text-espresso hover:text-clay-700"
+        >
+          <ChevronDown size={17} className={`transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+        </button>
+      </div>
+      <div
+        id="submenu-aanbod"
+        hidden={!open}
+        className="absolute left-0 top-full z-50 w-[300px] pt-2"
+      >
+        <ul className="rounded-[1.5rem] border border-espresso/10 bg-cream p-2 shadow-soft">
+          {item.children!.map((c) => (
+            <li key={c.to}>
+              <NavLink
+                to={c.to}
+                className={({ isActive }) =>
+                  `flex min-h-[48px] items-center justify-between rounded-2xl px-4 text-[16px] font-medium transition-colors hover:bg-linen ${
+                    isActive ? "text-clay-700" : "text-espresso"
+                  }`
+                }
+              >
+                {c.label}
+              </NavLink>
+            </li>
+          ))}
+          <li className="mt-1 border-t border-espresso/10 pt-1">
+            <NavLink to={item.to} end className="flex min-h-[44px] items-center rounded-2xl px-4 text-[15px] text-taupe hover:bg-linen hover:text-espresso">
+              Volledig aanbod
+            </NavLink>
+          </li>
+        </ul>
+      </div>
+    </li>
   );
 }
 
@@ -50,7 +134,9 @@ export function Header() {
   return (
     <header
       className={`sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 ${
-        scrolled || open ? "bg-cream/95 shadow-[0_1px_0_rgba(56,44,34,.08)] backdrop-blur" : "bg-cream"
+        // Geen backdrop-blur als het mobiele menu open is: dat maakt de header het containing block
+        // voor het fixed menupaneel, waardoor het paneel maar zo hoog wordt als de header.
+        open ? "bg-cream" : scrolled ? "bg-cream/95 shadow-[0_1px_0_rgba(56,44,34,.08)] backdrop-blur" : "bg-cream"
       }`}
     >
       <a href="#inhoud" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-espresso focus:px-4 focus:py-2 focus:text-cream">
@@ -63,7 +149,10 @@ export function Header() {
 
         <nav aria-label="Hoofdmenu" className="hidden lg:block">
           <ul className="flex items-center gap-1">
-            {NAV.map((n) => (
+            {NAV.map((n) =>
+              n.children ? (
+                <NavDropdown key={n.to} item={n} />
+              ) : (
               <li key={n.to}>
                 <NavLink
                   to={n.to}
@@ -76,7 +165,8 @@ export function Header() {
                   {n.label}
                 </NavLink>
               </li>
-            ))}
+              ),
+            )}
           </ul>
         </nav>
 
@@ -114,7 +204,7 @@ export function Header() {
       >
         <nav aria-label="Mobiel menu">
           <ul className="divide-y divide-espresso/10 border-y border-espresso/10">
-            {[{ label: "Home", to: "/" }, ...NAV, { label: "Aanmelden", to: "/aanmelden/" }].map((n) => (
+            {[{ label: "Home", to: "/" } as NavItem, ...NAV, { label: "Aanmelden", to: "/aanmelden/" } as NavItem].map((n) => (
               <li key={n.to}>
                 <NavLink
                   to={n.to}
@@ -125,6 +215,22 @@ export function Header() {
                 >
                   {n.label}
                 </NavLink>
+                {n.children && (
+                  <ul className="mb-3 ml-1 space-y-1 border-l-2 border-clay/40 pl-4">
+                    {n.children.map((c) => (
+                      <li key={c.to}>
+                        <NavLink
+                          to={c.to}
+                          className={({ isActive }) =>
+                            `flex min-h-[44px] items-center text-[18px] font-medium ${isActive ? "text-clay-700" : "text-bark"}`
+                          }
+                        >
+                          {c.label}
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
@@ -150,13 +256,13 @@ export function Footer() {
     <footer className="border-t border-espresso/10 bg-linen pb-28 pt-16 lg:pb-10">
       <div className="wrap">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <Logo className="h-14 w-auto" />
             <p className="mt-5 max-w-xs font-display text-[22px] italic leading-snug text-bark">
               Van kwetsbaarheid naar kracht.
             </p>
           </div>
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-2">
             <h2 className="mb-4 font-sans text-[15px] font-bold text-espresso">Kena Zorg</h2>
             <address className="not-italic leading-relaxed text-bark">
               {SITE.address.street}
@@ -185,6 +291,18 @@ export function Footer() {
                   {SITE.email}
                 </a>
               </li>
+            </ul>
+          </div>
+          <div className="lg:col-span-2">
+            <h2 className="mb-4 font-sans text-[15px] font-bold text-espresso">Aanbod</h2>
+            <ul className="space-y-2 text-bark">
+              {AANBOD_LINKS.map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className="hover:text-clay-700">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
           <div className="lg:col-span-3">

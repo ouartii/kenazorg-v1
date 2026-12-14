@@ -16,8 +16,16 @@ export const SITE = {
   aanmeldPdf: "/downloads/Aanmeldformulier-officiele-aanmelding_Kena-Zorg.pdf",
 };
 
-export const NAV = [
-  { label: "Aanbod", to: "/aanbod/" },
+export type NavItem = { label: string; to: string; children?: { label: string; to: string }[] };
+
+export const AANBOD_LINKS = [
+  { label: "Ambulante begeleiding", to: "/ambulante-begeleiding/" },
+  { label: "Crisis opvang", to: "/crisis-opvang/" },
+  { label: "Begeleid wonen", to: "/begeleid-wonen/" },
+];
+
+export const NAV: NavItem[] = [
+  { label: "Aanbod", to: "/aanbod/", children: AANBOD_LINKS },
   { label: "Over ons", to: "/overons/" },
   { label: "Hulpvragers", to: "/voor-ouders/" },
   { label: "Contact", to: "/contact/" },
@@ -51,6 +59,7 @@ export const HOME = {
   services: [
     {
       id: "ambulante-hulp",
+      to: "/ambulante-begeleiding/",
       title: "Ambulante hulp",
       text: "Deze begeleiding is erop gericht om een verder traject met de Jeugdzorg te voorkomen en (verdere) ontwrichting van het gezin tegen te gaan.",
       img: "hand-vast",
@@ -58,6 +67,7 @@ export const HOME = {
     },
     {
       id: "crisisopvang",
+      to: "/crisis-opvang/",
       title: "(Crisis)opvang",
       text: "In onze crisisopvang bieden we jongeren een stabiele omgeving waar rust en veiligheid vooropstaan.",
       img: "crisisopvang",
@@ -65,6 +75,7 @@ export const HOME = {
     },
     {
       id: "beschermd-begeleid-wonen",
+      to: "/begeleid-wonen/",
       title: "Beschermd & begeleid wonen",
       text: "Ons begeleid wonen traject kenmerkt zich door 3 fases: kleinschalig wonen, semi-zelfstandig wonen en zelfstandig wonen.",
       img: "begeleid-wonen",

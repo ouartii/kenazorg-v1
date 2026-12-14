@@ -8,12 +8,16 @@ import OverOns from "./pages/OverOns";
 import Hulpvragers from "./pages/Hulpvragers";
 import * as Forms from "./pages/FormPages";
 import * as Info from "./pages/InfoPages";
+import * as Diensten from "./pages/Diensten";
 export { ROUTES } from "./routes";
 
 const pages: PageMap = {
   Home,
   Aanbod,
   OverOns,
+  BegeleidWonen: Diensten.BegeleidWonen,
+  CrisisOpvang: Diensten.CrisisOpvang,
+  AmbulanteBegeleiding: Diensten.AmbulanteBegeleiding,
   Hulpvragers,
   Contact: Forms.Contact,
   Aanmelden: Forms.Aanmelden,

@@ -13,7 +13,7 @@ Redesign van kenazorg.nl door WebTik. Alle teksten, foto's, het logo, de formuli
 
 ## Pagina's (zelfde URL's als de huidige site)
 
-`/` · `/aanbod/` · `/overons/` · `/voor-ouders/` (Hulpvragers) · `/contact/` · `/aanmelden/` · `/aanmelden-vooroverleg/` · `/aanmeldformulier/` · `/vacatures/` · `/uitsluitingscriteria/` · `/klachtenprocedure/` · `/privacy-verklaring/` · `/bedankt/` (noindex) · `404.html`
+`/` · `/aanbod/` · `/ambulante-begeleiding/` · `/crisis-opvang/` · `/begeleid-wonen/` · `/overons/` · `/voor-ouders/` (Hulpvragers) · `/contact/` · `/aanmelden/` · `/aanmelden-vooroverleg/` · `/aanmeldformulier/` · `/vacatures/` · `/uitsluitingscriteria/` · `/klachtenprocedure/` · `/privacy-verklaring/` · `/bedankt/` (noindex) · `404.html`
 
 Omdat de paden gelijk blijven, zijn er geen redirects nodig voor de pagina's zelf. `.htaccess` stuurt oude WordPress-URL's (`/homepagina-nieuw/`, `/feed/`, `/wp-content/…`, de oude pdf-link) door.
 

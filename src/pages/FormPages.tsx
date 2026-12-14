@@ -142,6 +142,21 @@ export function Aanmelden() {
           Wil jij je aanmelden bij Kena Zorg? Hieronder vind je de optie om je aan te melden voor een vooroverleg of een officiële
           aanmelding.
         </p>
+        <p className="mt-4 max-w-prose text-bark">
+          Kena Zorg biedt{" "}
+          <Link to="/ambulante-begeleiding/" className="link">
+            ambulante begeleiding
+          </Link>
+          ,{" "}
+          <Link to="/crisis-opvang/" className="link">
+            crisisopvang
+          </Link>{" "}
+          en{" "}
+          <Link to="/begeleid-wonen/" className="link">
+            begeleid wonen
+          </Link>
+          .
+        </p>
         <ul className="mt-12 grid max-w-4xl gap-5 md:grid-cols-2">
           {options.map((o) => (
             <li key={o.to}>
