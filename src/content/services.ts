@@ -2,7 +2,7 @@
 // Alle feiten komen uit de bestaande teksten van Kena Zorg (aanbod, over ons, hulpvragers,
 // uitsluitingscriteria en het aanmeldformulier). Niets toevoegen wat Kena niet zelf heeft gezegd.
 
-import { AANBOD, SITE } from "./site";
+import { SITE } from "./site";
 
 export type ServiceKey = "begeleid-wonen" | "crisis-opvang" | "ambulante-begeleiding";
 
@@ -14,6 +14,7 @@ export type ServiceContent = {
   seo: { title: string; description: string };
   hero: { eyebrow: string; title: string; lead: string; img: string; alt: string };
   intro: { title: string; body: string[] };
+  h2: { special: string; specialText: string; approach: string; aanmeld: string; other: string; faq: string };
   approach: { title: string; text: string }[];
   faq: { q: string; a: string }[];
   serviceName: string;
@@ -26,6 +27,10 @@ const indicatie = {
 const voorWie = {
   q: "Voor wie is deze begeleiding?",
   a: `Voor meisjes en jonge vrouwen van ${SITE.ageRange}. Kena Zorg is gespecialiseerd in meidenspecifieke problematiek.`,
+};
+const waar = {
+  q: "Waar is Kena Zorg gevestigd?",
+  a: `Kena Zorg is gevestigd aan de ${SITE.address.street} in ${SITE.address.postalCode} ${SITE.address.city}.`,
 };
 const aanmelden = {
   q: "Hoe meld ik een jeugdige aan?",
@@ -60,17 +65,25 @@ export const SERVICES: Record<ServiceKey, ServiceContent> = {
     },
     hero: {
       eyebrow: "Beschermd & begeleid wonen",
-      title: "Begeleid wonen voor meiden en jonge vrouwen",
-      lead: "Een veilige, stabiele woonplek met passende begeleiding, waarin meiden in drie fases werken aan hun zelfstandigheid.",
+      title: "Begeleid wonen voor meiden in Amsterdam",
+      lead: "Begeleid en beschermd wonen voor meiden en jonge vrouwen van 13 tot 23 jaar: een veilige woonplek waar zij in drie fases werken aan hun zelfstandigheid.",
       img: "begeleid-wonen",
       alt: "Twee jonge vrouwen omhelzen elkaar troostend, beeld bij begeleid wonen",
     },
     intro: {
-      title: "Een veilige plek om te groeien",
+      title: "Wat is begeleid wonen bij Kena Zorg?",
       body: [
-        "Elk meisje en iedere jonge vrouw verdient een veilige plek om te groeien. Kena Zorg biedt een stabiele woonomgeving met passende begeleiding, waarin meiden kunnen werken aan hun zelfstandigheid, hun kracht ontwikkelen en de uitdagingen in hun leven aangaan.",
-        AANBOD.wonen.intro,
+        "Begeleid wonen bij Kena Zorg biedt meiden en jonge vrouwen een stabiele woonomgeving met passende begeleiding. Hier werken zij aan hun zelfstandigheid, ontwikkelen ze hun kracht en gaan ze de uitdagingen in hun leven aan, want elk meisje en iedere jonge vrouw verdient een veilige plek om te groeien.",
+        "Beschermd wonen is fase 1: de jeugdige verblijft in een kleinschalige groepsvoorziening met 24/7 begeleiding. Is terugkeer naar huis niet mogelijk, dan biedt Kena Zorg een zorgvuldig vervolg door doorstroming naar fase 2 of 3. Zo voorkomen we stilstand in de ontwikkeling en blijft er perspectief.",
       ],
+    },
+    h2: {
+      special: "Begeleid wonen in drie fases",
+      specialText: "Begeleid wonen verloopt bij Kena Zorg in drie fases, van 24/7 begeleiding naar zelfstandig wonen. Samen wordt gekeken welke fase passend is en of er doorgestroomd kan worden naar de volgende fase.",
+      approach: "Zo werkt begeleid wonen bij Kena Zorg",
+      aanmeld: "Begeleid wonen aanvragen",
+      other: "Meer jeugdhulp voor meiden in Amsterdam",
+      faq: "Veelgestelde vragen over begeleid wonen",
     },
     approach: [meidenspecifiek, { title: "Altijd perspectief", text: "Terugkeer naar huis is altijd het eerste doel. Lukt dat niet, dan stroomt de jeugdige door naar een volgende fase, zodat haar ontwikkeling niet stilvalt." }, maatwerk],
     faq: [
@@ -85,6 +98,7 @@ export const SERVICES: Record<ServiceKey, ServiceContent> = {
       },
       indicatie,
       aanmelden,
+      waar,
     ],
   },
 
@@ -101,17 +115,25 @@ export const SERVICES: Record<ServiceKey, ServiceContent> = {
     },
     hero: {
       eyebrow: "Crisisopvang",
-      title: "Crisisopvang: direct een veilige plek",
-      lead: "Soms is er direct een veilige plek nodig. In onze crisisopvang bieden we jongeren een stabiele omgeving waar rust en veiligheid vooropstaan.",
+      title: "Crisisopvang voor meiden in Amsterdam",
+      lead: "Crisisopvang voor meiden en jonge vrouwen van 13 tot 23 jaar: direct een veilige plek, in een stabiele omgeving waar rust en veiligheid vooropstaan.",
       img: "crisisopvang",
       alt: "Jonge vrouw die rustig naar beneden kijkt, beeld bij crisisopvang",
     },
     intro: {
-      title: "Rust en veiligheid voorop",
+      title: "Wat is crisisopvang bij Kena Zorg?",
       body: [
-        AANBOD.crisis.body[1],
-        "De begeleiding is gespecialiseerd in meisjes en jonge vrouwen. Met lef, ervaring en oprechte toewijding staan wij naast meiden die extra steun nodig hebben, in een omgeving waarin zij kunnen herstellen.",
+        "Crisisopvang is er voor het moment waarop er direct een veilige plek nodig is. In de crisisopvang van Kena Zorg bieden we jongeren een stabiele omgeving waar rust en veiligheid vooropstaan.",
+        "In de crisisopvang staat ons team van professionals klaar om snel te handelen en de juiste begeleiding te bieden, zodat de eerste stappen naar herstel meteen gezet kunnen worden. De begeleiding is gespecialiseerd in meisjes en jonge vrouwen: met lef, ervaring en oprechte toewijding staan wij naast meiden die extra steun nodig hebben.",
       ],
+    },
+    h2: {
+      special: "Na de crisisopvang: de eerste stappen naar herstel",
+      specialText: "Crisisopvang is bij Kena Zorg het begin: de eerste stappen naar herstel worden meteen gezet. Daarnaast biedt Kena Zorg",
+      approach: "Zo werkt de crisisopvang van Kena Zorg",
+      aanmeld: "Crisisopvang aanvragen",
+      other: "Meer jeugdhulp voor meiden in Amsterdam",
+      faq: "Veelgestelde vragen over crisisopvang",
     },
     approach: [
       { title: "Snel handelen", text: "Ons team van professionals staat klaar om snel te handelen en de juiste begeleiding te bieden." },
@@ -129,6 +151,7 @@ export const SERVICES: Record<ServiceKey, ServiceContent> = {
         a: "Naast crisisopvang biedt Kena Zorg ambulante begeleiding thuis en beschermd & begeleid wonen in drie fases.",
       },
       indicatie,
+      waar,
     ],
   },
 
@@ -139,23 +162,31 @@ export const SERVICES: Record<ServiceKey, ServiceContent> = {
     topic: "ambulante begeleiding",
     serviceName: "Ambulante begeleiding thuis",
     seo: {
-      title: "Ambulante begeleiding thuis in Amsterdam | Kena Zorg",
+      title: "Ambulante begeleiding thuis Amsterdam | Kena Zorg",
       description:
         "Ambulante begeleiding thuis voor meiden (13–23 jaar) in moeilijke thuissituaties in Amsterdam: licht, preventief of specialistisch. Vraag een vooroverleg aan.",
     },
     hero: {
       eyebrow: "Ambulante begeleiding thuis",
-      title: "Ambulante begeleiding bij moeilijke thuissituaties",
-      lead: "Begeleiding thuis, erop gericht om een verder traject met de Jeugdzorg te voorkomen en (verdere) ontwrichting van het gezin tegen te gaan.",
+      title: "Ambulante begeleiding thuis in Amsterdam",
+      lead: "Ambulante begeleiding thuis voor meiden en jonge vrouwen van 13 tot 23 jaar in moeilijke thuissituaties, erop gericht om een verder traject met de Jeugdzorg te voorkomen.",
       img: "hand-vast",
       alt: "Twee handen die elkaar vasthouden als teken van steun bij ambulante begeleiding",
     },
     intro: {
-      title: "Steun waar het nodig is: thuis",
+      title: "Wat is ambulante begeleiding bij Kena Zorg?",
       body: [
-        "Onze ervaren hulpverleners zijn gespecialiseerd in het begeleiden van moeilijke thuissituaties. Elk gezin heeft zijn eigen complexe dynamiek.",
-        AANBOD.ambulant.body[1],
+        "Ambulante begeleiding van Kena Zorg is begeleiding thuis bij moeilijke thuissituaties, door ervaren hulpverleners die daarin gespecialiseerd zijn. Elk gezin heeft zijn eigen complexe dynamiek.",
+        "Met ambulante begeleiding thuis willen we een verder traject met de Jeugdzorg voorkomen en (verdere) ontwrichting van het gezin tegengaan. De jeugdige krijgt met onze begeleiding de steun die nodig is om obstakels te overwinnen en veerkracht op te bouwen.",
       ],
+    },
+    h2: {
+      special: "Ambulante begeleiding: licht, preventief of specialistisch",
+      specialText: "Ambulante begeleiding bij Kena Zorg is afhankelijk van de hulpvraag:",
+      approach: "Zo werkt ambulante begeleiding bij Kena Zorg",
+      aanmeld: "Ambulante begeleiding aanvragen",
+      other: "Meer jeugdhulp voor meiden in Amsterdam",
+      faq: "Veelgestelde vragen over ambulante begeleiding",
     },
     approach: [samen, meidenspecifiek, maatwerk],
     faq: [
@@ -170,6 +201,7 @@ export const SERVICES: Record<ServiceKey, ServiceContent> = {
       },
       indicatie,
       aanmelden,
+      waar,
     ],
   },
 };

@@ -100,7 +100,7 @@ function AanmeldKeuze({ title, text, crisis = false }: { title: string; text: st
   );
 }
 
-function FactsCard() {
+function FactsCard({ topic }: { topic: string }) {
   const facts = [
     ["Voor wie", `Meisjes en jonge vrouwen van ${SITE.ageRange}`],
     ["Indicatie", "Alleen op basis van een geldige zorgindicatie"],
@@ -109,7 +109,7 @@ function FactsCard() {
   ];
   return (
     <aside aria-label="In het kort" className="rounded-[2rem] bg-linen p-7 sm:p-9">
-      <h2 className="font-display text-[28px] leading-tight">In het kort</h2>
+      <h2 className="font-display text-[28px] leading-tight">{topic} in het kort</h2>
       <dl className="mt-5 divide-y divide-espresso/10">
         {facts.map(([k, v]) => (
           <div key={k} className="grid gap-1 py-3 sm:grid-cols-[7.5rem_1fr]">
@@ -132,7 +132,7 @@ function FactsCard() {
   );
 }
 
-function OtherServices({ current }: { current: ServiceKey }) {
+function OtherServices({ current, title }: { current: ServiceKey; title: string }) {
   return (
     <section aria-labelledby="ook-titel" className="bg-linen py-20 lg:py-24">
       <div className="wrap">
@@ -140,8 +140,7 @@ function OtherServices({ current }: { current: ServiceKey }) {
           <div>
             <Eyebrow>Ook bij Kena Zorg</Eyebrow>
             <h2 id="ook-titel" className="text-display-md">
-              Ander aanbod
-            </h2>
+              {title}</h2>
           </div>
           <Link to="/aanbod/" className="link">
             Bekijk het volledige aanbod
@@ -204,7 +203,7 @@ function ServicePage({ s, children, aanmeld }: { s: ServiceContent; children: Re
             </div>
           </div>
           <div className="lg:col-span-5 lg:pl-6">
-            <FactsCard />
+            <FactsCard topic={s.navLabel === "Crisis opvang" ? "Crisisopvang" : s.navLabel} />
           </div>
         </div>
       </section>
@@ -214,9 +213,7 @@ function ServicePage({ s, children, aanmeld }: { s: ServiceContent; children: Re
       <section aria-labelledby="werkwijze-titel" className="py-20 lg:py-24">
         <div className="wrap">
           <Eyebrow>Onze werkwijze</Eyebrow>
-          <h2 id="werkwijze-titel" className="max-w-[20ch] text-display-lg">
-            Zo begeleiden wij
-          </h2>
+          <h2 id="werkwijze-titel" className="max-w-[22ch] text-display-lg">{s.h2.approach}</h2>
           <ul className="mt-12 grid gap-5 md:grid-cols-3">
             {s.approach.map((a, i) => (
               <li key={a.title} className="rounded-[2rem] border border-espresso/10 bg-white p-8">
@@ -230,8 +227,8 @@ function ServicePage({ s, children, aanmeld }: { s: ServiceContent; children: Re
       </section>
 
       {aanmeld}
-      <OtherServices current={s.key} />
-      <Faq items={s.faq} title={`Veelgestelde vragen over ${s.topic}`} />
+      <OtherServices current={s.key} title={s.h2.other} />
+      <Faq items={s.faq} title={s.h2.faq} />
       <CtaBand />
     </>
   );
@@ -244,8 +241,8 @@ export function BegeleidWonen() {
       s={s}
       aanmeld={
         <AanmeldKeuze
-          title="Begeleid wonen aanvragen"
-          text="Samen wordt gekeken welke fase passend is. Begin met een vooroverleg of meld direct officieel aan."
+          title={s.h2.aanmeld}
+          text="Begeleid wonen aanvragen begint met een vooroverleg of een officiële aanmelding. Samen wordt gekeken welke fase passend is."
         />
       }
     >
@@ -253,9 +250,9 @@ export function BegeleidWonen() {
         <div className="wrap">
           <Eyebrow>In drie fases</Eyebrow>
           <h2 id="fases-titel" className="max-w-[22ch] text-display-lg">
-            Van 24/7 begeleiding naar zelfstandig wonen
+            {s.h2.special}
           </h2>
-          <p className="mt-5 max-w-prose text-[18px] text-bark">{AANBOD.wonen.pathTitle}</p>
+          <p className="mt-5 max-w-prose text-[18px] text-bark">{s.h2.specialText}</p>
           <PhasePath />
           <figure className="mx-auto mt-16 max-w-3xl text-center">
             <blockquote className="font-display text-[clamp(1.5rem,2.6vw,2.2rem)] italic leading-snug text-espresso">
@@ -276,8 +273,8 @@ export function CrisisOpvang() {
       aanmeld={
         <AanmeldKeuze
           crisis
-          title="Crisisopvang nodig?"
-          text="Bel ons om de situatie te bespreken, of meld direct aan. In het aanmeldformulier kun je crisisopvang aangeven."
+          title={s.h2.aanmeld}
+          text="Crisisopvang aanvragen? Bel ons om de situatie te bespreken, of meld direct aan. In het aanmeldformulier kun je crisisopvang aangeven."
         />
       }
     >
@@ -296,10 +293,10 @@ export function CrisisOpvang() {
           <div className="lg:col-span-7 lg:pl-8">
             <Eyebrow>Na de eerste opvang</Eyebrow>
             <h2 id="na-crisis-titel" className="text-display-lg">
-              De eerste stappen naar herstel
+              {s.h2.special}
             </h2>
             <p className="mt-6 max-w-prose text-[18px] text-bark">
-              In de crisisopvang worden de eerste stappen naar herstel meteen gezet. Kena Zorg biedt daarnaast{" "}
+              {s.h2.specialText}{" "}
               <Link to="/ambulante-begeleiding/" className="link">
                 ambulante begeleiding thuis
               </Link>{" "}
@@ -331,8 +328,8 @@ export function AmbulanteBegeleiding() {
       s={s}
       aanmeld={
         <AanmeldKeuze
-          title="Ambulante begeleiding aanvragen"
-          text="Begin met een vooroverleg, of meld direct aan met het officiële aanmeldformulier."
+          title={s.h2.aanmeld}
+          text="Ambulante begeleiding aanvragen begint met een vooroverleg, of meld direct aan met het officiële aanmeldformulier."
         />
       }
     >
@@ -351,9 +348,9 @@ export function AmbulanteBegeleiding() {
           <div className="lg:order-1 lg:col-span-7 lg:pr-8">
             <Eyebrow>Afgestemd op de hulpvraag</Eyebrow>
             <h2 id="niveaus-titel" className="text-display-lg">
-              Licht, preventief of specialistisch
+              {s.h2.special}
             </h2>
-            <p className="mt-6 max-w-prose text-[18px] text-bark">{AANBOD.ambulant.levelsIntro}</p>
+            <p className="mt-6 max-w-prose text-[18px] text-bark">{s.h2.specialText}</p>
             <ul className="mt-6 flex flex-wrap gap-3">
               {AANBOD.ambulant.levels.map((l) => (
                 <li key={l} className="rounded-full border border-clay/50 bg-white px-6 py-3 font-display text-[26px] italic text-clay-800">
@@ -362,7 +359,7 @@ export function AmbulanteBegeleiding() {
               ))}
             </ul>
             <p className="mt-8 max-w-prose text-[18px] text-bark">
-              Is thuis wonen niet (meer) mogelijk? Bekijk dan{" "}
+              Is ambulante begeleiding thuis niet (meer) genoeg? Bekijk dan{" "}
               <Link to="/begeleid-wonen/" className="link">
                 begeleid wonen
               </Link>{" "}
