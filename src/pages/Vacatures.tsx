@@ -136,6 +136,7 @@ function VacatureDetail({ v }: { v: VacatureType }) {
           "@type": "Place",
           address: ORGANIZATION.address,
         },
+        ...(v.employmentType ? { employmentType: v.employmentType } : {}),
         directApply: true,
         url: `${SITE.url}${path}`,
       },
