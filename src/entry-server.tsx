@@ -9,6 +9,7 @@ import Hulpvragers from "./pages/Hulpvragers";
 import * as Forms from "./pages/FormPages";
 import * as Info from "./pages/InfoPages";
 import * as Diensten from "./pages/Diensten";
+import * as Vac from "./pages/Vacatures";
 export { ROUTES } from "./routes";
 
 const pages: PageMap = {
@@ -23,7 +24,8 @@ const pages: PageMap = {
   Aanmelden: Forms.Aanmelden,
   Vooroverleg: Forms.Vooroverleg,
   Aanmeldformulier: Forms.Aanmeldformulier,
-  Vacatures: Forms.Vacatures,
+  Vacatures: Vac.Vacatures,
+  Vacature: Vac.Vacature,
   Uitsluitingscriteria: Info.Uitsluitingscriteria,
   Klachtenprocedure: Info.Klachtenprocedure,
   Privacy: Info.Privacy,
