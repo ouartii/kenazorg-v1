@@ -5,6 +5,7 @@ export type Vacature = {
   slug: string;
   title: string;
   meta: string[]; // korte labels op de kaart, bijv. "Bezoldigd"
+  employmentType?: ("FULL_TIME" | "PART_TIME" | "TEMPORARY" | "OTHER")[];
   datePosted: string; // JJJJ-MM-DD
   intro: string;
   lead: string;
@@ -54,7 +55,8 @@ export const VACATURE_LIST: Vacature[] = [
   {
     slug: "social-work-begeleider",
     title: "Social Work begeleider (hbo, SKJ)",
-    meta: ["Hbo", "SKJ-registratie", "Begeleid wonen"],
+    meta: ["28–36 uur", "Dag- en avonddiensten", "Hbo + SKJ"],
+    employmentType: ["FULL_TIME", "PART_TIME"],
     datePosted: "2026-12-17",
     intro: "Wil jij meiden en jonge vrouwen helpen om van kwetsbaarheid naar kracht te groeien?",
     lead: "Kena Zorg zoekt een betrokken Social Work begeleider met een hbo-diploma en SKJ-registratie. Je begeleidt meiden en jonge vrouwen van 13 tot 23 jaar in beschermd en begeleid wonen, en waar nodig ambulant of in de crisisopvang.",
@@ -78,12 +80,16 @@ export const VACATURE_LIST: Vacature[] = [
           "Je hebt affiniteit met meidenspecifieke problematiek en werkt cultuursensitief.",
           "Je bent betrokken, stevig en betrouwbaar, en je durft naast meiden te staan die extra steun nodig hebben.",
           "Je werkt planmatig, rapporteert zorgvuldig en bent een echte teamspeler.",
+          "Je bent beschikbaar voor dag- en avonddiensten.",
           "Je kunt een Verklaring Omtrent het Gedrag (VOG) overleggen.",
         ],
       },
       {
         title: "Wat bieden wij?",
         items: [
+          "Een functie van 28 tot 36 uur per week in dag- en avonddiensten.",
+          "Salaris volgens de cao Jeugdzorg, schaal 8 (jeugdzorgwerker C), afhankelijk van opleiding en ervaring, plus 8% vakantiegeld en 8,3% eindejaarsuitkering.",
+          "Een jaarcontract met uitzicht op een vast contract.",
           "Betekenisvol werk binnen een organisatie die gespecialiseerd is in de begeleiding van meiden en jonge vrouwen.",
           "Een warm en divers team dat voor elkaar klaarstaat, zoals onze collega's het zelf omschrijven.",
           "Waardering voor je werk en ruimte om te groeien.",
@@ -101,7 +107,8 @@ export const VACATURE_LIST: Vacature[] = [
   {
     slug: "kwaliteitsmedewerker-zorg",
     title: "Kwaliteitsmedewerker Zorg",
-    meta: ["Kwaliteit & beleid", "ISO 9001"],
+    meta: ["24–32 uur", "Kwaliteit & beleid", "ISO 9001"],
+    employmentType: ["PART_TIME"],
     datePosted: "2026-12-17",
     intro: "Zorg jij ervoor dat goede zorg ook aantoonbaar goed geregeld is?",
     lead: "Kena Zorg is ISO 9001-gecertificeerd en wil de kwaliteit van de zorg voor meiden en jonge vrouwen blijven verbeteren. Daarvoor zoeken wij een nauwkeurige en verbindende Kwaliteitsmedewerker Zorg.",
@@ -130,6 +137,9 @@ export const VACATURE_LIST: Vacature[] = [
       {
         title: "Wat bieden wij?",
         items: [
+          "Een functie van 24 tot 32 uur per week.",
+          "Salaris volgens de cao Jeugdzorg, schaal 9, afhankelijk van opleiding en ervaring, plus 8% vakantiegeld en 8,3% eindejaarsuitkering.",
+          "Een jaarcontract met uitzicht op een vast contract.",
           "Een zichtbare rol in de kwaliteit van de zorg voor meiden en jonge vrouwen.",
           "Korte lijnen met de directie en ruimte voor jouw verbeterideeën.",
           "Een warm en divers team waar je werk wordt gezien en gewaardeerd.",
