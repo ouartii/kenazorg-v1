@@ -35,7 +35,7 @@ export const FOOTER_LINKS = [
   { label: "Privacy verklaring", to: "/privacy-verklaring/" },
   { label: "Klachtenprocedure", to: "/klachtenprocedure/" },
   { label: "Uitsluitingscriteria", to: "/uitsluitingscriteria/" },
-  { label: "Werken bij ons", to: "/vacatures/" },
+  { label: "Vacatures", to: "/vacatures/" },
 ];
 
 // Certificeringen en keurmerken zoals in de footer van de huidige site.
