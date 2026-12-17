@@ -88,7 +88,7 @@ export const VACATURE_LIST: Vacature[] = [
         title: "Wat bieden wij?",
         items: [
           "Een functie van 28 tot 36 uur per week in dag- en avonddiensten.",
-          "Salaris volgens de cao Jeugdzorg, schaal 8 (jeugdzorgwerker C), afhankelijk van opleiding en ervaring, plus 8% vakantiegeld en 8,3% eindejaarsuitkering.",
+          "Een marktconform salaris, afhankelijk van opleiding en ervaring.",
           "Een jaarcontract met uitzicht op een vast contract.",
           "Betekenisvol werk binnen een organisatie die gespecialiseerd is in de begeleiding van meiden en jonge vrouwen.",
           "Een warm en divers team dat voor elkaar klaarstaat, zoals onze collega's het zelf omschrijven.",
@@ -138,7 +138,7 @@ export const VACATURE_LIST: Vacature[] = [
         title: "Wat bieden wij?",
         items: [
           "Een functie van 24 tot 32 uur per week.",
-          "Salaris volgens de cao Jeugdzorg, schaal 9, afhankelijk van opleiding en ervaring, plus 8% vakantiegeld en 8,3% eindejaarsuitkering.",
+          "Een marktconform salaris, afhankelijk van opleiding en ervaring.",
           "Een jaarcontract met uitzicht op een vast contract.",
           "Een zichtbare rol in de kwaliteit van de zorg voor meiden en jonge vrouwen.",
           "Korte lijnen met de directie en ruimte voor jouw verbeterideeën.",
