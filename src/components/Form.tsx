@@ -114,7 +114,17 @@ function FieldView({ f, error, formId }: { f: Field; error?: string; formId: str
   );
 }
 
-export function DynamicForm({ def, consent = false, compact = false }: { def: FormDef; consent?: boolean; compact?: boolean }) {
+export function DynamicForm({
+  def,
+  consent = false,
+  compact = false,
+  hidden,
+}: {
+  def: FormDef;
+  consent?: boolean;
+  compact?: boolean;
+  hidden?: Record<string, string>;
+}) {
   const ref = useRef<HTMLFormElement>(null);
   const navigate = useNavigate();
   const [errors, setErrors] = useState<Errors>({});
@@ -176,6 +186,7 @@ export function DynamicForm({ def, consent = false, compact = false }: { def: Fo
 
   return (
     <form ref={ref} onSubmit={onSubmit} noValidate className="space-y-10" aria-busy={status === "sending"}>
+      {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {/* honeypot */}
       <div aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${def.id}-website`}>Website</label>

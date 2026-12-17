@@ -1,13 +1,12 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Download, FileText, MapPin, Mail, Phone, Smartphone, Users } from "lucide-react";
-import { SITE, VACATURES } from "../content/site";
-import { AANMELD_FORM, CONTACT_FORM, SOLLICITATIE_FORM, VOOROVERLEG_FORM } from "../content/forms";
+import { SITE } from "../content/site";
+import { AANMELD_FORM, CONTACT_FORM, VOOROVERLEG_FORM } from "../content/forms";
 import { ORGANIZATION, useSEO } from "../lib/seo";
 import { asset } from "../lib/asset";
 import { track } from "../lib/analytics";
 import { Breadcrumbs, Elephant, Eyebrow } from "../components/ui";
 import { DynamicForm } from "../components/Form";
-import { TeamQuotes } from "./OverOns";
 
 function FormShell({
   crumbs,
@@ -267,28 +266,5 @@ export function Aanmeldformulier() {
     >
       <DynamicForm def={AANMELD_FORM} consent />
     </FormShell>
-  );
-}
-
-export function Vacatures() {
-  useSEO({
-    title: "Werken bij Kena Zorg | Vacatures jeugdzorg Amsterdam",
-    description:
-      "Op zoek naar een nieuwe uitdaging in de jeugdzorg? Kena Zorg is altijd op zoek naar nieuw talent. Laat je gegevens en cv achter, dan nemen wij contact op.",
-    path: "/vacatures/",
-    breadcrumb: [{ name: "Werken bij ons", path: "/vacatures/" }],
-  });
-  return (
-    <>
-      <FormShell
-        crumbs={[{ name: "Werken bij ons", path: "/vacatures/" }]}
-        eyebrow="Werken bij ons"
-        title={VACATURES.title}
-        lead={VACATURES.lead}
-      >
-        <DynamicForm def={SOLLICITATIE_FORM} consent />
-      </FormShell>
-      <TeamQuotes cta={false} />
-    </>
   );
 }
