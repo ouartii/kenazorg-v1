@@ -8,7 +8,7 @@ const dist = resolve(root, "dist");
 const SITE = "https://kenazorg.nl";
 
 const template = readFileSync(resolve(dist, "index.html"), "utf8");
-const { render, ROUTES: routes } = await import(pathToFileURL(resolve(root, "dist-ssr/entry-server.js")).href);
+const { render, ROUTES: routes, knowledgeText } = await import(pathToFileURL(resolve(root, "dist-ssr/entry-server.js")).href);
 
 const page = (url, extraHead = "") => {
   const { html, head } = render(url);
@@ -26,6 +26,10 @@ for (const r of routes) {
   console.log("prerender", r.path);
 }
 writeFileSync(resolve(dist, "404.html"), page("/deze-pagina-bestaat-niet/"));
+// Kennisbank voor de chatbot (api/_* is via .htaccess afgeschermd voor bezoekers)
+mkdirSync(resolve(dist, "api"), { recursive: true });
+writeFileSync(resolve(dist, "api/_kb.txt"), knowledgeText());
+console.log("api/_kb.txt geschreven");
 
 const today = new Date().toISOString().slice(0, 10);
 const urls = routes
