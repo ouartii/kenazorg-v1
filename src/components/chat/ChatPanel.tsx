@@ -26,11 +26,11 @@ import {
   SELFHARM_RE,
   SELFHARM_TEXT,
   TOPICS,
-  matchTopic,
   type ChatAction,
   type ChatLink,
 } from "../../content/chatbot";
 import { sendChat, type ChatTurn } from "../../lib/sendChat";
+import { answerFor, loadIndex, searchKb, type KbDoc } from "../../lib/kbSearch";
 import { sendForm } from "../../lib/sendForm";
 import { track } from "../../lib/analytics";
 
@@ -75,6 +75,8 @@ type Flow = {
 };
 
 let nextId = 1;
+const GREETING_RE = /^(hoi|hallo|hey|hi|hello|hee|goedemorgen|goedemiddag|goedenavond|dag|salaam|salam)( kena)?[!. ]*$/i;
+const THANKS_RE = /^((heel )?(erg )?(bedankt|dankjewel|dank je( wel)?|dank u( wel)?|thanks|thank you|merci)|top|super|fijn|oke|oké|ok)[!. ]*( kena)?[!. ]*$/i;
 
 function valueText(a: Answer | undefined): string {
   if (a === undefined) return "–";
@@ -198,7 +200,10 @@ export default function ChatPanel({
       bot(BOT.welcome);
       mainChips();
     }
-    if (open) setTimeout(() => inputRef.current?.focus(), 60);
+    if (open) {
+      void loadIndex();
+      setTimeout(() => inputRef.current?.focus(), 60);
+    }
   }, [open, bot, mainChips]);
 
   useEffect(() => {
@@ -538,6 +543,16 @@ export default function ChatPanel({
   // ---------- Vrije vragen ----------
   async function ask(text: string) {
     user(text);
+    if (GREETING_RE.test(text.trim())) {
+      bot("Hoi! Waarmee kan ik je helpen? Stel gerust je vraag, of kies een onderwerp.");
+      mainChips();
+      return;
+    }
+    if (THANKS_RE.test(text.trim())) {
+      bot("Graag gedaan! Kan ik je nog ergens anders mee helpen?");
+      mainChips();
+      return;
+    }
     if (SELFHARM_RE.test(text))
       bot(SELFHARM_TEXT, { kind: "emergency", links: SELFHARM_LINKS });
     else if (EMERGENCY_RE.test(text))
@@ -557,17 +572,34 @@ export default function ChatPanel({
       track("chat_question", { source: "ai" });
       return;
     }
-    const t = matchTopic(text);
-    if (t) {
-      history.current.push({ role: "assistant", content: t.text });
-      bot(t.text, { links: [...(t.links ?? []), ...actionLinks(t.actions)] });
-      actionChips(t.actions);
-      track("chat_question", { source: "lokaal" });
+    // Zonder AI: zoeken in alle tekst van de website.
+    const kb = await searchKb(text);
+    if (kb.answer) {
+      history.current.push({ role: "assistant", content: kb.answer.text });
+      bot(kb.answer.text, { links: [...kb.answer.links, ...actionLinks(kb.answer.actions)] });
+      actionChips(kb.answer.actions);
+      track("chat_question", { source: "website" });
+    } else if (kb.suggestions.length) {
+      bot(BOT.suggest, { links: [ACTION_LINKS.bellen, ACTION_LINKS.contact] });
+      setInputKind("free");
+      setChips([
+        ...kb.suggestions.map((d) => ({ label: d.label.length > 60 ? d.label.slice(0, 57) + "…" : d.label, pick: () => showDoc(d) })),
+        { label: "Menu", pick: () => { user("Menu"); bot("Waarmee kan ik je nog meer helpen?"); mainChips(); } },
+      ]);
+      track("chat_question", { source: "suggesties" });
     } else {
       bot(BOT.unknown, { links: [ACTION_LINKS.bellen, ACTION_LINKS.contact] });
       actionChips([]);
       track("chat_question", { source: "onbekend" });
     }
+  }
+
+  function showDoc(d: KbDoc) {
+    user(d.label);
+    const a = answerFor(d, d.label);
+    history.current.push({ role: "user", content: d.label }, { role: "assistant", content: a.text });
+    bot(a.text, { links: [...a.links, ...actionLinks(a.actions)] });
+    actionChips(a.actions);
   }
 
   function submitInput() {

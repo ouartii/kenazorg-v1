@@ -1,7 +1,7 @@
 // Chatbot "Kena": teksten, lokale antwoorden (zonder AI) en noodherkenning.
 // Alle antwoorden komen uit de bestaande content van de site; niets toevoegen wat Kena niet zelf zegt.
 
-import { AANBOD, FAQ, OVERONS, SITE, UITSLUITING } from "./site";
+import { AANBOD, FAQ, HULPVRAGERS, OVERONS, SITE, UITSLUITING } from "./site";
 import { SERVICES } from "./services";
 import { VACATURE_LIST, vacaturePath } from "./vacatures";
 
@@ -13,7 +13,8 @@ export const BOT = {
   subtitle: "Digitale assistent van Kena Zorg",
   welcome: "Hoi! Ik ben Kena, de digitale assistent van Kena Zorg. Waarmee kan ik je helpen?",
   privacyNote: "Deel geen persoonlijke gegevens in vrije vragen. Gesprekken worden geanonimiseerd bewaard.",
-  unknown: `Dat weet ik helaas niet zeker. Bel ons tijdens kantoortijden (${SITE.officeHours}) op ${SITE.phone.display}, of stel je vraag via het contactformulier.`,
+  unknown: `Daar kan ik op onze website geen antwoord op vinden. Bel ons tijdens kantoortijden (${SITE.officeHours}) op ${SITE.phone.display}, of stel je vraag via het contactformulier.`,
+  suggest: `Ik weet niet precies wat je bedoelt. Gaat je vraag over een van deze onderwerpen? Staat je vraag er niet bij, bel ons dan tijdens kantoortijden (${SITE.officeHours}) op ${SITE.phone.display} of gebruik het contactformulier.`,
   error: `Er ging iets mis. Bel ons tijdens kantoortijden (${SITE.officeHours}) op ${SITE.phone.display}, of gebruik het contactformulier.`,
 };
 
@@ -56,6 +57,22 @@ export const TOPICS: Topic[] = [
     label: "Voor wie is Kena Zorg?",
     keys: ["voor wie", "leeftijd", "jongen", "meisje", "meiden", "doelgroep", "who", "age"],
     text: faq("Voor wie is Kena Zorg?"),
+  },
+  {
+    id: "ouders",
+    label: "Voor ouders",
+    keys: ["ouder", "ouders", "moeder", "vader", "dochter", "parents"],
+    text: HULPVRAGERS.groups.find((g) => g.id === "ouders")!.body.join(" "),
+    links: [{ label: "Lees meer: Hulpvragers", to: "/voor-ouders/" }],
+    actions: ["vooroverleg"],
+  },
+  {
+    id: "professionals",
+    label: "Voor professionals",
+    keys: ["professional", "professionals", "verwijzer", "hulpverlener", "samenwerking", "samenwerken"],
+    text: HULPVRAGERS.groups.find((g) => g.id === "professionals")!.body.join(" "),
+    links: [{ label: "Lees meer: Hulpvragers", to: "/voor-ouders/" }],
+    actions: ["vooroverleg"],
   },
   {
     id: "aanbod",
@@ -138,31 +155,10 @@ export const TOPICS: Topic[] = [
   {
     id: "over",
     label: "Over Kena Zorg",
-    keys: ["olifant", "naam kena", "betekenis", "over jullie", "over kena", "visie", "missie", "about"],
+    keys: ["olifant", "naam kena", "betekenis", "over jullie", "over kena", "about"],
     text: `${OVERONS.name.intro} ${OVERONS.name.het} ${OVERONS.name.wij} Een kudde olifanten staat voor kracht, intelligentie en bescherming.`,
     links: [{ label: "Over ons", to: "/overons/" }],
   },
 ];
 
 export const QUICK_TOPICS = ["aanbod", "voor-wie", "contact", "vacatures"];
-
-const norm = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-
-/** Zoekt het best passende onderwerp; null als er niets duidelijk past. */
-export function matchTopic(q: string): Topic | null {
-  const t = norm(q);
-  let best: Topic | null = null;
-  let bestScore = 0;
-  for (const topic of TOPICS) {
-    const score = topic.keys.reduce((n, k) => (t.includes(norm(k)) ? n + (k.includes(" ") ? 2 : 1) : n), 0);
-    if (score > bestScore) {
-      best = topic;
-      bestScore = score;
-    }
-  }
-  return bestScore > 0 ? best : null;
-}
