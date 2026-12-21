@@ -22,6 +22,15 @@ return [
         // 'large_attachments' => true,   // pas aanzetten als Mail.ReadWrite beperkt is tot info@ (en grens in Form.tsx naar 20 MB)
     ],
 
+    // Chatbot Kena: vrije vragen via Claude (Anthropic). Zonder sleutel werkt de chatbot met knoppen
+    // en vaste antwoorden. Sleutel aanmaken op console.anthropic.com (met verwerkersovereenkomst).
+    'anthropic' => [
+        'api_key'    => '',                  // invullen op de server
+        'model'      => 'claude-haiku-5-5',
+        'max_tokens' => 350,
+    ],
+    'chat_log' => true,                      // geanonimiseerd logboek in private/chatlogs, 3 maanden bewaard
+
     // Alternatief zonder Graph (wordt eind december 2026 standaard uitgezet door Microsoft):
     // 'smtp' => ['host' => 'smtp.office365.com', 'port' => 587, 'secure' => 'tls', 'user' => 'info@kenazorg.nl', 'pass' => ''],
 ];

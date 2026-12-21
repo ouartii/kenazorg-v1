@@ -14,6 +14,8 @@ function load_config(): array
         'allowed_hosts'  => ['kenazorg.nl', 'www.kenazorg.nl', 'new.kenazorg.nl'], // new. = testomgeving
         'smtp'           => null,                         // ['host'=>'', 'port'=>587, 'secure'=>'tls'|'ssl', 'user'=>'', 'pass'=>'']
         'graph'          => null,                         // Microsoft 365: ['tenant_id'=>'', 'client_id'=>'', 'client_secret'=>''] – heeft voorrang op smtp
+        'anthropic'      => null,                         // chatbot-AI: ['api_key'=>'', 'model'=>'claude-haiku-5-5', 'max_tokens'=>350]
+        'chat_log'       => true,                         // geanonimiseerd chatlogboek in private/chatlogs (3 maanden)
         'graph_login'    => 'https://login.microsoftonline.com',
         'graph_api'      => 'https://graph.microsoft.com/v1.0',
     ];

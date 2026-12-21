@@ -13,6 +13,8 @@ export const SITE = {
   emailAdmin: "administratie@kenazorg.nl",
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=Derkinderenstraat+110A+1061+VX+Amsterdam",
   ageRange: "13 tot 23 jaar",
+  officeHours: "10:00 tot 17:00", // kantoortijden (telefonisch bereikbaar)
+  emergencyPhone: { display: "06-28146625", href: "tel:+31628146625" }, // nummer voor noodgevallen
   aanmeldPdf: "/downloads/Aanmeldformulier-officiele-aanmelding_Kena-Zorg.pdf",
 };
 

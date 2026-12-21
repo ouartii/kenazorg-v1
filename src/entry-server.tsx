@@ -11,6 +11,7 @@ import * as Info from "./pages/InfoPages";
 import * as Diensten from "./pages/Diensten";
 import * as Vac from "./pages/Vacatures";
 export { ROUTES } from "./routes";
+export { knowledgeBase, knowledgeIntro } from "./lib/knowledge";
 
 const pages: PageMap = {
   Home,

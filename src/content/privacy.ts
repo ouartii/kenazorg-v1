@@ -153,6 +153,14 @@ export const PRIVACY: Block[] = [
     ],
   },
   {
+    h: "Chatbot Kena",
+    p: [
+      "Op deze website kunt u vragen stellen aan onze digitale assistent Kena. Vrije vragen worden, na het automatisch verwijderen van herleidbare gegevens zoals e-mailadressen en telefoonnummers, verwerkt door de AI-dienst van Anthropic (Claude) om een antwoord te geven op basis van de informatie op deze website. Deel daarom geen persoonlijke gegevens in vrije vragen.",
+      "Wij bewaren de vragen en antwoorden geanonimiseerd, zonder IP-adres of andere gegevens waarmee u herkenbaar bent, maximaal 3 maanden om de chatbot te verbeteren.",
+      "Meldt u zich via de chatbot aan voor een vooroverleg of doet u een officiële aanmelding, dan worden die gegevens net als bij de formulieren per e-mail naar Kena Zorg gestuurd. Deze gegevens gaan niet naar de AI-dienst en worden niet in het chatlogboek bewaard.",
+    ],
+  },
+  {
     h: "Cookies en websitestatistieken",
     p: [
       "Deze website gebruikt alleen functionele opslag die nodig is om de site te laten werken. Statistieken via Google Analytics worden pas geladen als u daar via de cookiemelding toestemming voor geeft. U kunt die keuze altijd wijzigen via ‘Cookie-instellingen’ onderaan de website.",

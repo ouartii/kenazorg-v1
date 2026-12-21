@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { Mail, Menu, Phone, X, ClipboardList, MapPin, ArrowUpRight, ChevronDown } from "lucide-react";
 import { AANBOD_LINKS, CERTIFICATIONS, FOOTER_LINKS, NAV, SITE, type NavItem } from "../content/site";
 import { asset } from "../lib/asset";
+import { ChatLauncher } from "./chat/ChatLauncher";
 import { gaEnabled, getConsent, setConsent, track, trackPageView } from "../lib/analytics";
 
 function Logo({ className = "" }: { className?: string }) {
@@ -521,6 +522,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <main id="inhoud">{children}</main>
       <Footer />
       <MobileStickyBar />
+      <ChatLauncher />
       <CookieBanner />
     </>
   );

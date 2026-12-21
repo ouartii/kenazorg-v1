@@ -111,7 +111,7 @@ $LABELS = [
     'diagnoses' => 'Diagnoses', 'welzijn' => 'Psychisch en fysiek welzijn', 'seksuele_ontwikkeling' => 'Seksuele ontwikkeling', 'overige' => 'Overige bijzonderheden',
     'hulpvraag_jeugdige' => 'Hulpvraag – jeugdige', 'hulpvraag_opvoeders' => 'Hulpvraag – opvoeder(s)', 'hulpvraag_verwijzer' => 'Hulpvraag – verwijzer',
     'hulpvraag_anderen' => 'Hulpvraag – andere betrokkenen',
-    'vacature' => 'Vacature', 'motivatie' => 'Motivatie',
+    'vacature' => 'Vacature', 'motivatie' => 'Motivatie', 'bron' => 'Verstuurd via',
 ];
 $label = fn (string $k) => $LABELS[$k] ?? ucfirst(str_replace('_', ' ', $k));
 $rows = '';
@@ -137,7 +137,7 @@ $html = '<!doctype html><html lang="nl"><body style="margin:0;background:#FBF7F3
 
 $to = $cfg['recipients'][$formId] ?? $cfg['recipient'];
 $who = $data['naam'] ?? 'onbekend';
-$subject = '[Website] ' . $form['label'] . (!empty($data['vacature']) ? ' – ' . $data['vacature'] : '') . ' – ' . $who;
+$subject = '[Website' . (($data['bron'] ?? '') === 'chatbot' ? ' – chat' : '') . '] ' . $form['label'] . (!empty($data['vacature']) ? ' – ' . $data['vacature'] : '') . ' – ' . $who;
 $sent = send_mail($cfg, $to, $subject, $html, $plain, $data['email'] ?? null, $attachments);
 
 if (!$sent) {
